@@ -138,7 +138,6 @@ def judge(out_dir: Path, *, primary: Endpoint, fallback: Endpoint, allow_test: b
     """Judge every queued answer of a routed run (module docstring); returns the updated summary."""
     out_dir = Path(out_dir)
     manifest = read_json(out_dir / "manifest.json")
-    summary = read_json(out_dir / "summary.json")
     for ep in (primary, fallback):
         if ep.api_key_env and not os.environ.get(ep.api_key_env):
             raise JudgeRefused(f"the API key variable {ep.api_key_env} is not set")
@@ -154,36 +153,8 @@ def judge(out_dir: Path, *, primary: Endpoint, fallback: Endpoint, allow_test: b
             raise JudgeRefused(f"{calibration} records no passed calibration of {jp.PROMPT_VERSION} "
                                f"(prompt SHA-256 {jp.prompt_sha256()[:12]}...)")
     calibration_sha256 = sha256_file(Path(calibration)) if calibration is not None else None
-    if summary.get("rules_version") != rules.RULES_VERSION:
-        raise JudgeRefused(f"the run was routed with {summary.get('rules_version')}, not {rules.RULES_VERSION}: "
-                           "score the run again (./gb tier-k score DIR)")
-    split_items = krun.load_split(manifest["split"])
-    used = summary.get("rubrics")
-    if used:                                     # scored with --rubrics FILE: the run's copy of that file
-        copy = out_dir / krun.RUBRICS_COPY
-        if not copy.exists() or sha256_file(copy) != used.get("sha256"):
-            raise JudgeRefused(f"{copy.name} is missing or changed since the run was scored with {used.get('file')}: "
-                               "score the run again (./gb tier-k score DIR --rubrics FILE)")
-        split_items = krun.with_rubric_file(split_items, copy, manifest["split"])
-    items = {i["id"]: i for i in split_items}
-    answers = read_jsonl(out_dir / "answers.jsonl")
-    by_key = {(a["item_id"], a["sample"]): a for a in answers}
-    missing = sorted({a["item_id"] for a in answers if a["item_id"] not in items})
-    if missing:
-        raise JudgeRefused(f"answers for items not in the {manifest['split']} split: {missing[:10]}")
-    # every answer routed again: the queue must hold exactly the answers that go to the judge, each with the
-    # request the current template builds (an answer whose rubric was approved after scoring is not lost)
-    routed_all = {k: _routed(items[a["item_id"]], a) for k, a in by_key.items()
-                  if not a.get("error") and a["item_id"] in items}
-    to_judge = {k: r for k, r in routed_all.items() if r["route"] == "judge"}
-    queue = read_jsonl(out_dir / "judge_queue.jsonl")
-    queued = {(q["item_id"], q["sample"]): q for q in queue}
-    if (len(queued) != len(queue) or set(queued) != set(to_judge)
-            or any(to_judge[k]["judge_messages"] != q["messages"] for k, q in queued.items())):
-        raise JudgeRefused(f"the judge queue does not match the run's answers under {rules.RULES_VERSION} and judge "
-                           f"template {jp.PROMPT_VERSION}: score the run again (./gb tier-k score DIR)")
-    work = [((q["item_id"], q["sample"]), q, krun.rubric_for(items[q["item_id"]]), to_judge[(q["item_id"], q["sample"])])
-            for q in queue]
+    lw = load_work(out_dir)
+    items, answers, by_key, work = lw["items"], lw["answers"], lw["by_key"], lw["work"]
 
     scores_path, requests_path = out_dir / "judge_scores.jsonl", out_dir / "judge_requests.jsonl"
     scores: dict[tuple, dict[str, Any]] = {}
@@ -194,21 +165,10 @@ def judge(out_dir: Path, *, primary: Endpoint, fallback: Endpoint, allow_test: b
     with open(requests_path, "a", encoding="utf-8", newline="\n") as log_fh, \
             open(scores_path, "a", encoding="utf-8", newline="\n") as score_fh:
         for key, q, rubric, routed in work:
-            stamp = {"request_sha256": _request_sha256(q["messages"]), "judge_prompt_version": jp.PROMPT_VERSION,
-                     "rules_version": rules.RULES_VERSION}
+            stamp = request_stamp(q["messages"])
             old = scores.get(key)
-            if (old and not old.get("request_failed") and all(old.get(k) == v for k, v in stamp.items())
-                    and ("verdict" in old or old.get("judge_failed"))):
-                # judged earlier with this same request: the verdict is scored again with the current rubric
-                # (its numbers, tolerances and weights are not part of the request). A verdict that no longer
-                # fits (a number the rules decided before and leave to the judge now) is asked for again.
-                try:
-                    explained = jp.explain_score(old.get("verdict"), rubric, rules_result=routed["rules_result"],
-                                                 judge_failed=bool(old.get("judge_failed")),
-                                                 answer=by_key[key]["text"],
-                                                 allow_placeholder=krun.placeholder_ok(items[key[0]]))
-                except jp.VerdictError:                  # the stored verdict does not fit the current rubric
-                    explained = None
+            if old is not None and stamp_matches(old, stamp):
+                explained = rescore(old, rubric, routed, by_key[key]["text"], items[key[0]])
                 if explained is not None:
                     scores[key] = {**old, "score": explained["score"], "reason": explained["reason"],
                                    "explained": explained}
@@ -245,39 +205,116 @@ def judge(out_dir: Path, *, primary: Endpoint, fallback: Endpoint, allow_test: b
     tmp = scores_path.with_suffix(".jsonl.tmp")              # the last row per answer, replaced in one step
     write_jsonl(tmp, [scores[key] for key in current if key in scores])
     os.replace(tmp, scores_path)
-    return _update_summary(out_dir, summary, items, answers, scores, work, primary, fallback)
+    return _update_summary(out_dir, lw["summary"], items, answers, scores, work, primary, fallback)
+
+
+def request_stamp(messages: list[dict[str, str]]) -> dict[str, str]:
+    """What a stored decision must match to be reused: the request's SHA-256 and the judge and rules versions."""
+    return {"request_sha256": _request_sha256(messages), "judge_prompt_version": jp.PROMPT_VERSION,
+            "rules_version": rules.RULES_VERSION}
+
+
+def stamp_matches(old: dict[str, Any], stamp: dict[str, str]) -> bool:
+    """A stored row decided this same request (a verdict or judge_failed, not a failed request)."""
+    return (not old.get("request_failed") and all(old.get(k) == v for k, v in stamp.items())
+            and ("verdict" in old or bool(old.get("judge_failed"))))
+
+
+def rescore(old: dict[str, Any], rubric: dict[str, Any], routed: dict[str, Any], answer: str,
+            item: dict[str, Any]) -> dict[str, Any] | None:
+    """A verdict judged earlier with the same request, scored again with the current rubric (its numbers,
+    tolerances and weights are not part of the request); None if it no longer fits (a number the rules
+    decided before and leave to the judge now), so it is asked for again."""
+    try:
+        return jp.explain_score(old.get("verdict"), rubric, rules_result=routed["rules_result"],
+                                judge_failed=bool(old.get("judge_failed")), answer=answer,
+                                allow_placeholder=krun.placeholder_ok(item))
+    except jp.VerdictError:
+        return None
+
+
+def load_work(out_dir: Path) -> dict[str, Any]:
+    """The checks every judge of a routed run needs (module docstring, step 1, without the calibration)
+    and the work they give: {"manifest", "summary", "items" (by id), "answers", "by_key" ((item, sample)
+    -> answer), "to_judge" (key -> routed answer), "work" (queue order: (key, queue row, rubric, routed))}.
+    Raises JudgeRefused when the run must be scored again first."""
+    out_dir = Path(out_dir)
+    manifest = read_json(out_dir / "manifest.json")
+    summary = read_json(out_dir / "summary.json")
+    if summary.get("rules_version") != rules.RULES_VERSION:
+        raise JudgeRefused(f"the run was routed with {summary.get('rules_version')}, not {rules.RULES_VERSION}: "
+                           "score the run again (./gb tier-k score DIR)")
+    split_items = krun.load_split(manifest["split"])
+    used = summary.get("rubrics")
+    if used:                                     # scored with --rubrics FILE: the run's copy of that file
+        copy = out_dir / krun.RUBRICS_COPY
+        if not copy.exists() or sha256_file(copy) != used.get("sha256"):
+            raise JudgeRefused(f"{copy.name} is missing or changed since the run was scored with {used.get('file')}: "
+                               "score the run again (./gb tier-k score DIR --rubrics FILE)")
+        split_items = krun.with_rubric_file(split_items, copy, manifest["split"])
+    items = {i["id"]: i for i in split_items}
+    answers = read_jsonl(out_dir / "answers.jsonl")
+    by_key = {(a["item_id"], a["sample"]): a for a in answers}
+    missing = sorted({a["item_id"] for a in answers if a["item_id"] not in items})
+    if missing:
+        raise JudgeRefused(f"answers for items not in the {manifest['split']} split: {missing[:10]}")
+    # every answer routed again: the queue must hold exactly the answers that go to the judge, each with the
+    # request the current template builds (an answer whose rubric was approved after scoring is not lost)
+    routed_all = {k: _routed(items[a["item_id"]], a) for k, a in by_key.items()
+                  if not a.get("error") and a["item_id"] in items}
+    to_judge = {k: r for k, r in routed_all.items() if r["route"] == "judge"}
+    queue = read_jsonl(out_dir / "judge_queue.jsonl")
+    queued = {(q["item_id"], q["sample"]): q for q in queue}
+    if (len(queued) != len(queue) or set(queued) != set(to_judge)
+            or any(to_judge[k]["judge_messages"] != q["messages"] for k, q in queued.items())):
+        raise JudgeRefused(f"the judge queue does not match the run's answers under {rules.RULES_VERSION} and judge "
+                           f"template {jp.PROMPT_VERSION}: score the run again (./gb tier-k score DIR)")
+    work = [((q["item_id"], q["sample"]), q, krun.rubric_for(items[q["item_id"]]), to_judge[(q["item_id"], q["sample"])])
+            for q in queue]
+
+    return {"manifest": manifest, "summary": summary, "items": items, "answers": answers, "by_key": by_key,
+            "to_judge": to_judge, "work": work}
 
 
 def _request_sha256(messages: list[dict[str, str]]) -> str:
     return hashlib.sha256(json.dumps(messages, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def _update_summary(out_dir: Path, summary: dict[str, Any], items: dict[str, Any], answers: list[dict[str, Any]],
-                    scores: dict[tuple, dict[str, Any]], work: list, primary: Endpoint, fallback: Endpoint) -> dict[str, Any]:
-    """The judge counts, and report_counts over every answer: the judged ones and those the rules decided."""
+def answer_results(items: dict[str, Any], answers: list[dict[str, Any]],
+                   scores: dict[tuple, dict[str, Any]]) -> list[tuple[tuple, dict[str, Any]]]:
+    """((item, sample), explain_score result) for every scored answer of the run: the judged ones with a
+    decision in `scores` (a failed request is not scored) and those the rules decided (a failed answer
+    request, a canary in the answer and an item without a rubric are left out)."""
     results = []
     for a in answers:
         if a.get("error"):
             continue                                              # a failed answer request: not scored
+        key = (a["item_id"], a["sample"])
         item = items[a["item_id"]]
         routed = _routed(item, a)
-        s = scores.get((a["item_id"], a["sample"]))
+        s = scores.get(key)
         if routed["route"] == "judge":
             if s and not s.get("request_failed"):
-                results.append(s["explained"])
+                results.append((key, s["explained"]))
         elif routed["route"] == "rules" and routed["reason"] != "canary_in_answer":
             rubric = krun.rubric_for(item)
             if rubric is None:
                 continue
             if routed["rules_result"] is None and not a.get("truncated"):
                 # an empty answer to a rubric without numbers: 0, with nothing for the rules to report
-                results.append({"reason": routed["reason"], "score": 0.0, "rule_reasons": [routed["reason"]],
-                                "redactions": 0})
+                results.append((key, {"reason": routed["reason"], "score": 0.0, "rule_reasons": [routed["reason"]],
+                                      "redactions": 0}))
             else:
-                results.append(jp.explain_score(None, rubric, rules_result=routed["rules_result"],
-                                                truncated=bool(a.get("truncated")), answer=a["text"],
-                                                allow_placeholder=krun.placeholder_ok(item)))
-    counts = jp.report_counts(results)
+                results.append((key, jp.explain_score(None, rubric, rules_result=routed["rules_result"],
+                                                      truncated=bool(a.get("truncated")), answer=a["text"],
+                                                      allow_placeholder=krun.placeholder_ok(item))))
+    return results
+
+
+def _update_summary(out_dir: Path, summary: dict[str, Any], items: dict[str, Any], answers: list[dict[str, Any]],
+                    scores: dict[tuple, dict[str, Any]], work: list, primary: Endpoint, fallback: Endpoint) -> dict[str, Any]:
+    """The judge counts, and report_counts over every answer: the judged ones and those the rules decided."""
+    counts = jp.report_counts([explained for _, explained in answer_results(items, answers, scores)])
     final = [scores[key] for key, *_ in work if key in scores and not scores[key].get("request_failed")]
     summary.update({
         "judge": "complete" if len(final) == len(work) else "incomplete",

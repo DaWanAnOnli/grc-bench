@@ -4,6 +4,8 @@
                     [--b1] [--sampling JSON] [--limit M] [--out DIR]
     ./gb tier-k score DIR [--rubrics FILE]
     ./gb tier-k judge DIR --base-url URL --fallback-base-url URL ...   (tier_k/judge_run.py)
+    ./gb tier-k judge-x DIR --judge BACKEND:MODEL ...   an exploratory judge's own record (tier_k/judge_explore.py)
+    ./gb tier-k judges DIR [DIR ...] [--csv FILE]       compare the judges of runs (tier_k/judge_explore.py)
 
 run   sends each question once per sample to an OpenAI-compatible /chat/completions endpoint with the
       fixed Tier-K prompt (answer_prompt: B0, or B1 with the retriever's documentation block), at most
@@ -434,6 +436,9 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["judge"]:                       # ./gb tier-k judge DIR ... (tier_k/judge_run.py)
         from grcbench.tier_k import judge_run
         return judge_run.main(argv[1:])
+    if argv[:1] in (["judge-x"], ["judges"]):        # exploratory judges (tier_k/judge_explore.py)
+        from grcbench.tier_k import judge_explore
+        return (judge_explore.main if argv[0] == "judge-x" else judge_explore.main_compare)(argv[1:])
     ap = argparse.ArgumentParser(prog="gb tier-k", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="answer a split's questions with one model")
