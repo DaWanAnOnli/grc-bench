@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 
 import numpy as np
@@ -44,7 +45,7 @@ def test_every_hypothesis_has_a_decision_rule():
 
 def test_run_list_after_decision_1():
     ids = {c["id"] for c in RUN_LIST["configurations"]}
-    assert len(ids) == 40 and "b2-deepseek-v4.1-flash" in ids    # Amendment 1
+    assert len(ids) == 43 and "b2-deepseek-v4.1-flash" in ids    # Amendment 1: 40; Amendment 2: 43
     assert not ({"nb-bf16-b2", "nmc-q4-b2"} & ids) and not any(i.startswith("b3-") for i in ids)
     stages = {c["id"]: c["stage"] for c in RUN_LIST["configurations"]}
     assert stages["b2-deepseek-v4.1-flash"] == "B2 cloud teacher upper bound"
@@ -229,7 +230,10 @@ def test_the_run_list_names_the_freeze_date():
     assert "G2" not in head and "30 Oct" not in head
 
 
-OUTSIDE = {"qwen3-30b-a3b-q4", "b2-deepseek-v4.1-flash"}
+OUTSIDE = {"qwen3-30b-a3b-q4", "b2-deepseek-v4.1-flash",
+           "gpt-oss-20b-mxfp4", "ministral-3-8b-q4", "ministral-3-14b-q4"}          # Amendment 2: the 16 GB class
+MEMBERS = {"panel-small-1": "Qwen3.5-9B", "panel-small-2": "Gemma-4-E4B-it",                  # Amendment 2
+           "panel-small-3": "NVIDIA-Nemotron-Nano-9B-v2", "panel-small-4": "Granite-4.0-H-Tiny"}
 MAIN = {"nb-bf16-b0", "nb-bf16-b1", "nb-bf16-s1", "nb-q8-final", "nb-q5km-final", "nb-q4-final",   # decision 9:
         "nb-q4-b0", "nmc-q4-b0", "nmc-q4-b1", "nmc-q8-final", "nmc-q5km-final",  # base and SFT on all data;
         "nmc-q4-final"}                       # decision 15: NMC's anchor Q8_0; Amendment 1: nb-q4-b0 for nmc-q8-b0
@@ -239,10 +243,11 @@ def test_the_main_runs_are_the_base_and_fine_tuned_models():
     configs = RUN_LIST["configurations"]
     panel = {c["id"] for c in configs if c["id"].startswith("panel-")}
     later = {c["id"] for c in configs if c.get("later")}
-    assert {c["id"] for c in configs} - later == MAIN and len(later) == 28
+    assert {c["id"] for c in configs} - later == MAIN and len(later) == 31
     assert panel | OUTSIDE <= later
-    assert {c["model"] for c in configs if c["id"] in panel} == {"chosen later"}
-    assert runlog.slots_without_member() == panel                    # the guard refuses them until entered
+    assert {c["id"]: c["model"] for c in configs if c["id"] in MEMBERS} == MEMBERS
+    assert {c["model"] for c in configs if c["id"] in panel - set(MEMBERS)} == {"chosen later"}
+    assert runlog.slots_without_member() == panel - set(MEMBERS)     # the guard refuses them until entered
     stages = {c["id"]: c["stage"] for c in configs}
     assert "knowledge-only" in stages["nb-arm-1"] and "trajectories-only" in stages["nb-arm-2"]
     assert "named at sign-off" not in " ".join(stages.values())
@@ -353,3 +358,34 @@ def test_amendment_1_puts_nanbeige_q4_b0_in_place_of_nmc_q8_b0():
     head = runlog.RUN_LIST.read_text(encoding="utf-8").split("status:", 1)[0]
     assert "Amendment 1 (21 Nov 2026" in head and "40 configurations, 12 main runs and 28" in head
     assert RUN_LIST["status"] == "declared" and RUN_LIST["version"] == "1.0"
+
+
+def test_amendment_2_enters_four_panel_members_and_three_outside_models():
+    """1 Dec 2026: panel-small-1 to 4 get members; gpt-oss-20b and Ministral 3 8B / 14B join the later runs, the
+    Ministral ones without Tier K (Table 5); stated in §11, pointed to from the status line, and in the run list."""
+    flat = " ".join(TEXT.split())
+    assert "Amendment 2 (1 December 2026, §11) enters four panel members and adds three outside models." in \
+        flat.split("- **Team:**")[0]
+    s11 = " ".join(section(TEXT, "## 11. Amendments").split())
+    assert "**Amendment 2 (1 December 2026, the evaluation lead).**" in s11
+    for phrase in ("Qwen3.5-9B (`panel-small-1`)", "IBM Granite 4.0 H-Tiny (`panel-small-4`)",
+                   "(`gpt-oss-20b-mxfp4`", "Mistral models are not scored on Tier K (§4)",
+                   "without an importance matrix", "`tier-k-judge-v5`",
+                   "SHA-256 `c6c99ac7b85cfea32a0de2255e8af1fadd32b16750b863e904d18463c485d594`",
+                   "the run list has 43 configurations: 12 main runs and 31 marked `later: true`."):
+        assert phrase in s11, phrase
+    tpl = runlog.RUN_LIST.parent / "templates" / "qwen35-9b.jinja"
+    assert hashlib.sha256(tpl.read_bytes()).hexdigest() == \
+        "c6c99ac7b85cfea32a0de2255e8af1fadd32b16750b863e904d18463c485d594"
+    by_id = {c["id"]: c for c in RUN_LIST["configurations"]}
+    for cid in MEMBERS:
+        c = by_id[cid]
+        assert c["precision"] == "Q4_K_M" and c["later"] and c["tiers"] == {"K": {"n": 5}, "F": {"n": 5}, "A": {"k": 4}}
+    assert by_id["gpt-oss-20b-mxfp4"]["precision"] == "MXFP4"
+    assert by_id["gpt-oss-20b-mxfp4"]["tiers"] == {"K": {"n": 5}, "F": {"n": 5}, "A": {"k": 4}}
+    for cid in ("ministral-3-8b-q4", "ministral-3-14b-q4"):
+        assert by_id[cid]["tiers"] == {"F": {"n": 5}, "A": {"k": 4}} and by_id[cid]["later"]   # no Tier K: Mistral
+    assert {runlog.guard(split="test", config_id=cid) for cid in [*MEMBERS, *OUTSIDE - {"qwen3-30b-a3b-q4",
+            "b2-deepseek-v4.1-flash"}]} == {None}                    # the guard accepts the seven
+    head = runlog.RUN_LIST.read_text(encoding="utf-8").split("status:", 1)[0]
+    assert "Amendment 2 (1 Dec 2026" in head and "43 configurations, 12 main runs and 31" in head

@@ -7,6 +7,9 @@
 # Amendment 1 (21 Nov 2026, preregistration.md §11): nmc-q8-b0 is postponed (`later: true`) and nb-q4-b0,
 # Nanbeige's base model at Q4_K_M, joins the main runs; the counts below are the declared ones of 20 Nov,
 # and with the amendment the list has 40 configurations, 12 main runs and 28 marked `later: true`.
+# Amendment 2 (1 Dec 2026, preregistration.md §11): the members of panel-small-1 to panel-small-4 are entered,
+# and three outside models of the 16 GB class (gpt-oss-20b, Ministral 3 8B and 14B) join the later runs; the
+# list has 43 configurations, 12 main runs and 31 marked `later: true`.
 # The main runs are 12 configurations: each target model's base model, its model fine-tuned on all the
 # data, and that model's compressed versions (preregistration.md §6, §8 decision 9). North-Mini-Code's
 # anchor is Q8_0, because its BF16 weights do not fit the 32 GB GPU of the main runs (§8 decision 15).
@@ -101,15 +104,26 @@ configurations:
   - {id: b2-deepseek-v4.1-flash, model: DeepSeek-V4.1-Flash, precision: API, stage: B2 cloud teacher upper bound, later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c, RQ2 upper bound]}
 
+  # ------------------------------------------------------------------ outside models of the 16 GB class (Amendment 2, 1 Dec 2026; run later)
+  # Open models whose 4-bit file and 64K context fit a 16 GB GPU, beyond the panel's "about 8B" rule; Mistral
+  # models are not scored on Tier K (Table 5), so the two Ministral configurations run Tiers F and A.
+  - {id: gpt-oss-20b-mxfp4, model: gpt-oss-20b, precision: MXFP4, stage: "outside model, 16 GB class", later: true,
+     tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1c]}
+  - {id: ministral-3-8b-q4, model: Ministral-3-8B-Instruct-2512, precision: Q4_K_M, stage: "outside model, 16 GB class", later: true,
+     tiers: {F: {n: 5}, A: {k: 4}}, serves: [H1a]}
+  - {id: ministral-3-14b-q4, model: Ministral-3-14B-Instruct-2512, precision: Q4_K_M, stage: "outside model, 16 GB class", later: true,
+     tiers: {F: {n: 5}, A: {k: 4}}, serves: [H1a]}
+
   # ------------------------------------------------------------------ panel slots (run later; members chosen then)
   # Small open models up to about 8B parameters, 4-bit files on Qoherent's RTX 3060s.
-  - {id: panel-small-1, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
+  # Members entered by Amendment 2 (1 Dec 2026): slots 1 to 4.
+  - {id: panel-small-1, model: Qwen3.5-9B, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
-  - {id: panel-small-2, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
+  - {id: panel-small-2, model: Gemma-4-E4B-it, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
-  - {id: panel-small-3, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
+  - {id: panel-small-3, model: NVIDIA-Nemotron-Nano-9B-v2, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
-  - {id: panel-small-4, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
+  - {id: panel-small-4, model: Granite-4.0-H-Tiny, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
   - {id: panel-small-5, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}

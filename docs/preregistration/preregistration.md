@@ -3,7 +3,8 @@
 **Status: signed off by the team and declared at the freeze on Friday 20 November 2026 (benchmark
 v1.0, git tag `v1.0`).** It is published on the Open Science Framework (OSF) before any fine-tuned
 model is run on the test split. Any later deviation is reported in the 7 December report. Amendment 1
-(21 November 2026, §11) changes the run list.
+(21 November 2026, §11) changes the run list. Amendment 2 (1 December 2026, §11) enters four panel
+members and adds three outside models.
 
 - **Team:** JJJP, University of Toronto MScAC: Joel Rompis (evaluation lead), Jiuyue Cai, Patricio
   Pizaña Vela, John Borland. Industry partner: Qoherent.
@@ -657,6 +658,54 @@ rate on dev answers (round-2 finding F5) can be measured.
   fine-tuned model at Q4_K_M (`nmc-q4-b0`, `nmc-q4-final`). The run list has 40 configurations: 12 main
   runs and 28 marked `later: true`. The amendment is published before the first test run of
   `nb-q4-b0`; no test run before it is affected.
+- **Amendment 2 (1 December 2026, the evaluation lead).** The members of four of the panel's six
+  small-model slots are entered, and three outside models join the later runs. Each is an open model
+  whose 4-bit file and a 64K context fit a 16 GB GPU, and each runs B0 with n = 5 on Tiers K and F and
+  k = 4 on Tier A.
+  - **Panel members:** Qwen3.5-9B (`panel-small-1`), Gemma 4 E4B (`panel-small-2`), NVIDIA Nemotron
+    Nano 9B v2 (`panel-small-3`) and IBM Granite 4.0 H-Tiny (`panel-small-4`), all at Q4_K_M. Slots 5
+    and 6, the open teachers and the closed frontier model are still to be chosen.
+  - **Outside models:** gpt-oss-20b in its native 4-bit format (`gpt-oss-20b-mxfp4`: its experts keep
+    their MXFP4 weights) and Ministral 3 8B and 14B Instruct at Q4_K_M (`ministral-3-8b-q4`,
+    `ministral-3-14b-q4`). They are larger than the panel's "about 8B" rule, so they are not panel
+    members, and H1b's correlations with published scores use the panel only. Mistral models are not
+    scored on Tier K (§4), so the two Ministral configurations run Tiers F and A.
+  - **Files:** converted from the official Hugging Face weights with the target models' converter
+    and llama.cpp b12020, without an importance matrix (§6). The sources and revisions are
+    `Qwen/Qwen3.5-9B` `c202236235762e1c871ad0ccb60c8ee5ba337b9a`, `google/gemma-4-E4B-it`
+    `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`, `nvidia/NVIDIA-Nemotron-Nano-9B-v2`
+    `6533e8de2c68e4536bf7c411d7a3ce5734111476`, `ibm-granite/granite-4.0-h-tiny`
+    `791e0d3d28c86e106c9b6e0b4cecdee0375b6124`, `openai/gpt-oss-20b`
+    `6cee5e81ee83917806bbde320786a8fb61efebee`, `mistralai/Ministral-3-8B-Instruct-2512-BF16`
+    `fb3313d27dd71163eb24636a1845883489b542f2` and `mistralai/Ministral-3-14B-Instruct-2512-BF16`
+    `e4cc03482199411cf0051723b3303e2c6a93c8b6`. Gemma 4's `tokenizer_config.json` is in the format
+    of Transformers 5, whose `extra_special_tokens` list Transformers 4 (the converter's) calls
+    `additional_special_tokens`; the converter reads a copy with that one key renamed, and the
+    converted tokenizer gives the same token ids as `tokenizer.json`.
+  - **Serving:** as the target models (§6): 64K context per slot, an 8-bit KV cache, and `--jinja`
+    with the model's own chat template and its default reasoning setting. Qwen3.5-9B's template
+    refuses GRC-Agent's two leading system messages, so it is served, like Nanbeige, with its own
+    template with the leading system messages merged into one (`docs/preregistration/templates/qwen35-9b.jinja`,
+    SHA-256 `c6c99ac7b85cfea32a0de2255e8af1fadd32b16750b863e904d18463c485d594`). With one system
+    message, or none, the prompt is unchanged.
+  - **Sampling:** each vendor's recommended setting.
+    - Qwen3.5-9B: its "thinking mode" settings, for general tasks on Tier K (temperature 1.0, top-p
+      0.95, top-k 20, min-p 0, presence penalty 1.5) and for precise coding on Tiers F and A
+      (temperature 0.6, top-p 0.95, top-k 20, min-p 0).
+    - Gemma 4 E4B: temperature 1.0, top-p 0.95, top-k 64.
+    - Nemotron Nano 9B v2: temperature 0.6, top-p 0.95, with reasoning on.
+    - gpt-oss-20b: temperature 1.0, top-p 1.0.
+    - Ministral 3: temperature 0.05 (Mistral recommends a temperature below 0.1).
+    - Granite 4.0 H-Tiny: temperature 0 (IBM: Granite 4 works best at temperature 0). This is its
+      recommended setting, not the greedy check of the dev split, and its five samples of an item
+      differ only through the server's nondeterminism.
+  - **Tier K:** gpt-oss, Nemotron, Gemma and Qwen are teacher families (Table 5), so their Tier-K
+    scores are also reported without the questions their family wrote. The judge's list of names it
+    redacts from answers gains the members' and outside models' names (Nemotron, NVIDIA, Granite, IBM,
+    Ministral, gpt-oss): prompt version `tier-k-judge-v5`, Appendix B.
+  - **Counts:** the run list has 43 configurations: 12 main runs and 31 marked `later: true`. The
+    amendment is published before the first test run of these seven configurations; no earlier test
+    run is affected.
 
 ## Appendix A: analysis proposals
 
@@ -788,8 +837,8 @@ Generated by `./gb prereg` from `grcbench.tier_k.answer_prompt` and `grcbench.ti
 | Tier-K question prompt version | `tier-k-answer-v3` |
 | Tier-K question prompt SHA-256 | `1fd9a7e2488adc2970742f41382337963b7ab47a670711c260e31ebf8f2f158a` |
 | Tier-K answer limit | 16,384 tokens, reasoning included |
-| Judge prompt version | `tier-k-judge-v4` |
-| Judge prompt SHA-256 | `34ce062b5dd91321294df5c33217f9f8c45ab251a7a23c60c71ad0e46d2a8b35` |
+| Judge prompt version | `tier-k-judge-v5` |
+| Judge prompt SHA-256 | `0ff01cbf90698e94dc20bf31066772bc7cd90c3c948f63a828346f3dfe481b9f` |
 | Judges | MiniMax-M3 (fallback: Kimi K2.6) |
 | Rule cascade | `tier-k-rules 0.6` |
 | Entity index | 187,829 names, SHA-256 `f2610360dce1da1e2cd2fff7b4fa7d461f4766a81e95b2d458150500944028e6` |

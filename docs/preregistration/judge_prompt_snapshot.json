@@ -103,8 +103,8 @@
   "answers": 11,
   "items": 6
  },
- "prompt_sha256": "34ce062b5dd91321294df5c33217f9f8c45ab251a7a23c60c71ad0e46d2a8b35",
- "prompt_version": "tier-k-judge-v4",
+ "prompt_sha256": "0ff01cbf90698e94dc20bf31066772bc7cd90c3c948f63a828346f3dfe481b9f",
+ "prompt_version": "tier-k-judge-v5",
  "reasoning_removal": "grcbench.tier_k.rules.strip_reasoning (the rule cascade's rule; pinned through the probe requests in prompt_sha256)",
  "redaction": {
   "kept": {
@@ -132,7 +132,13 @@
    "OpenAI",
    "Alibaba Cloud",
    "Google DeepMind",
-   "Meta AI"
+   "Meta AI",
+   "Nemotron",
+   "NVIDIA",
+   "Granite",
+   "IBM",
+   "Ministral",
+   "gpt-oss"
   ]
  },
  "rubric_rendering": {
