@@ -25,11 +25,11 @@ from grcbench.common.schemas import REVIEW_STATUSES
 from grcbench.tier_k import judge_prompt as jp
 from grcbench.tier_k import rules
 
-# Pinned on 1 Dec 2026 for PROMPT_VERSION tier-k-judge-v5 (the recorded reason: Amendment 2 adds the panel
-# members' and outside models' names to REDACT_TERMS, pre-registration §11; v4 was 34ce062b...a8b35, 28 Oct).
-# If this fails, the prompt changed: bump PROMPT_VERSION and re-pin (and never after the G2 pre-registration
-# without a recorded reason).
-PINNED_SHA256 = "0ff01cbf90698e94dc20bf31066772bc7cd90c3c948f63a828346f3dfe481b9f"
+# Pinned on 7 Dec 2026 for PROMPT_VERSION tier-k-judge-v6 (the recorded reason: Amendment 3 adds Command R7B's
+# names and its maker's to REDACT_TERMS, pre-registration §11; v5 was 0ff01cbf...481b9f, 1 Dec, for Amendment 2's
+# names; v4 was 34ce062b...a8b35, 28 Oct). If this fails, the prompt changed: bump PROMPT_VERSION and re-pin (and
+# never after the G2 pre-registration without a recorded reason).
+PINNED_SHA256 = "a292ad41e5a50cb84298d773f983e46f853286c136e49bafe03557522b6b1119"
 
 QUESTION = "Toy question for the template tests: name two primary colours of light."
 ANSWER = "Red and green are two of them."
@@ -932,7 +932,7 @@ def test_inputs_carrying_the_canary_are_refused(where):
 # ---------------------------------------------------------------- pre-registration ---------------
 
 def test_prompt_version_and_pinned_hash():
-    assert jp.PROMPT_VERSION == "tier-k-judge-v5"
+    assert jp.PROMPT_VERSION == "tier-k-judge-v6"
     assert re.fullmatch(r"[0-9a-f]{64}", jp.prompt_sha256())
     assert jp.prompt_sha256() == jp.prompt_sha256() == PINNED_SHA256
 
@@ -1144,6 +1144,17 @@ def test_amendment_2_names_are_redacted():
         assert jp.redact_self_names(keep) == (keep, 0)
 
 
+def test_amendment_3_names_are_redacted():
+    """Pre-registration §11, Amendment 3: Command R7B's self-names and its maker."""
+    for text, n in (("I am Command R7B, a model trained by Cohere.", 2), ("As Command-R7B-12-2024: 5 V.", 1),
+                    ("Command R+ and Command R give 3 dB.", 2)):
+        out, got = jp.redact_self_names(text)
+        assert got == n and not any(w in out for w in ("Command R", "Command-R", "Cohere")), out
+    for keep in ("See the Command Reference of the block.", "Coherent detection needs the carrier phase.",
+                 "Run the command R times; the samples cohere.", "Use a Command Router block."):
+        assert jp.redact_self_names(keep) == (keep, 0)
+
+
 def test_report_counts():
     rows = [{"score": 0.0, "reason": "judge_failed", "rule_reasons": [], "redactions": 1},
             {"score": 0.5, "reason": "judge", "rule_reasons": ["tie_break_lower", "within_tolerance"], "redactions": 0},
@@ -1159,7 +1170,7 @@ def test_explain_score_reports_the_rule_reasons_and_redactions():
 
 
 def test_the_judge_asks_for_no_unit_when_none_is_written():
-    assert jp.PROMPT_VERSION in ("tier-k-judge-v4", "tier-k-judge-v5")      # v4 introduced it, v5 keeps it
+    assert jp.PROMPT_VERSION in ("tier-k-judge-v4", "tier-k-judge-v5", "tier-k-judge-v6")   # v4 introduced it
     assert '"unit": ""' in jp.SYSTEM and "the unit the answer clearly means" not in jp.SYSTEM
 
 

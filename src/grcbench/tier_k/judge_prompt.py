@@ -187,7 +187,7 @@ from grcbench.common.schemas import REVIEW_STATUSES
 from grcbench.tier_k import catalog as _catalog
 from grcbench.tier_k import rules as _rules     # module import: safe if rules ever imports this module
 
-PROMPT_VERSION = "tier-k-judge-v5"           # v5: Amendment 2's names in REDACT_TERMS (pre-registration §11)
+PROMPT_VERSION = "tier-k-judge-v6"           # v5: Amendment 2's names in REDACT_TERMS; v6: Amendment 3's (§11)
 JUDGE_MODELS = {"primary": "MiniMax-M3", "fallback": "Kimi K2.6"}   # eval plan §8.1, Table 5
 # the request settings every judge call uses (pre-registered; the run log records them per request)
 JUDGE_REQUEST = {"temperature": 0.0, "top_p": 1.0, "max_tokens": 16384, "seed": 20261014,
@@ -212,10 +212,12 @@ PLACEHOLDER_REVIEW = "placeholder"
 # words, case-sensitive; kept: "Llama.cpp", "Claude Shannon" / "Claude E. Shannon" / "Claude-Shannon",
 # "Claude Berrou", "GPT partition" and "OpenAI compatible" / "OpenAI-compatible" (any case after the name).
 # The panel's members are added when they are chosen, in the amendment that enters them (pre-registration §6):
-# Amendment 2 (1 Dec 2026) adds the names of its members and outside models, from "Nemotron" on.
+# Amendment 2 (1 Dec 2026) adds the names of its members and outside models, from "Nemotron" on; Amendment 3
+# (7 Dec 2026) adds Command R7B's ("Command R", "Command-R") and its maker's.
 REDACT_TERMS = ("North-Mini-Code", "Nanbeige", "Qwen", "DeepSeek", "Kimi", "Moonshot AI", "MiniMax", "Mistral",
                 "Llama", "Gemma", "ChatGPT", "GPT", "Claude", "Anthropic", "OpenAI", "Alibaba Cloud",
-                "Google DeepMind", "Meta AI", "Nemotron", "NVIDIA", "Granite", "IBM", "Ministral", "gpt-oss")
+                "Google DeepMind", "Meta AI", "Nemotron", "NVIDIA", "Granite", "IBM", "Ministral", "gpt-oss",
+                "Command R", "Command-R", "Cohere")
 REDACTED = "[model]"
 # a multiplier the judge reports as the unit of a number written without one (2.5M, 48K, 2.5 million);
 # the rules read no G or T after a number ("5G" is a network generation), so those two are written

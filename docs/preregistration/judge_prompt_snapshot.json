@@ -103,8 +103,8 @@
   "answers": 11,
   "items": 6
  },
- "prompt_sha256": "0ff01cbf90698e94dc20bf31066772bc7cd90c3c948f63a828346f3dfe481b9f",
- "prompt_version": "tier-k-judge-v5",
+ "prompt_sha256": "a292ad41e5a50cb84298d773f983e46f853286c136e49bafe03557522b6b1119",
+ "prompt_version": "tier-k-judge-v6",
  "reasoning_removal": "grcbench.tier_k.rules.strip_reasoning (the rule cascade's rule; pinned through the probe requests in prompt_sha256)",
  "redaction": {
   "kept": {
@@ -138,7 +138,10 @@
    "Granite",
    "IBM",
    "Ministral",
-   "gpt-oss"
+   "gpt-oss",
+   "Command R",
+   "Command-R",
+   "Cohere"
   ]
  },
  "rubric_rendering": {

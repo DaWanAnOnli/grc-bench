@@ -234,7 +234,9 @@ OUTSIDE = {"qwen3-30b-a3b-q4", "b2-deepseek-v4.1-flash",
            "gpt-oss-20b-mxfp4", "ministral-3-8b-q4", "ministral-3-14b-q4"}          # Amendment 2: the 16 GB class
 MEMBERS = {"panel-small-1": "Qwen3.5-9B", "panel-small-2": "Gemma-4-E4B-it",                  # Amendment 2
            "panel-small-3": "NVIDIA-Nemotron-Nano-9B-v2", "panel-small-4": "Granite-4.0-H-Tiny"}
-MAIN = {"nb-bf16-b0", "nb-bf16-b1", "nb-bf16-s1", "nb-q8-final", "nb-q5km-final", "nb-q4-final",   # decision 9:
+MEMBERS_A3 = {"panel-small-5": "c4ai-command-r7b-12-2024"}                                    # Amendment 3
+ENTERED = {**MEMBERS, **MEMBERS_A3}
+MAIN ={"nb-bf16-b0", "nb-bf16-b1", "nb-bf16-s1", "nb-q8-final", "nb-q5km-final", "nb-q4-final",   # decision 9:
         "nb-q4-b0", "nmc-q4-b0", "nmc-q4-b1", "nmc-q8-final", "nmc-q5km-final",  # base and SFT on all data;
         "nmc-q4-final"}                       # decision 15: NMC's anchor Q8_0; Amendment 1: nb-q4-b0 for nmc-q8-b0
 
@@ -245,9 +247,9 @@ def test_the_main_runs_are_the_base_and_fine_tuned_models():
     later = {c["id"] for c in configs if c.get("later")}
     assert {c["id"] for c in configs} - later == MAIN and len(later) == 31
     assert panel | OUTSIDE <= later
-    assert {c["id"]: c["model"] for c in configs if c["id"] in MEMBERS} == MEMBERS
-    assert {c["model"] for c in configs if c["id"] in panel - set(MEMBERS)} == {"chosen later"}
-    assert runlog.slots_without_member() == panel - set(MEMBERS)     # the guard refuses them until entered
+    assert {c["id"]: c["model"] for c in configs if c["id"] in ENTERED} == ENTERED
+    assert {c["model"] for c in configs if c["id"] in panel - set(ENTERED)} == {"chosen later"}
+    assert runlog.slots_without_member() == panel - set(ENTERED)     # the guard refuses them until entered
     stages = {c["id"]: c["stage"] for c in configs}
     assert "knowledge-only" in stages["nb-arm-1"] and "trajectories-only" in stages["nb-arm-2"]
     assert "named at sign-off" not in " ".join(stages.values())
@@ -389,3 +391,28 @@ def test_amendment_2_enters_four_panel_members_and_three_outside_models():
             "b2-deepseek-v4.1-flash"}]} == {None}                    # the guard accepts the seven
     head = runlog.RUN_LIST.read_text(encoding="utf-8").split("status:", 1)[0]
     assert "Amendment 2 (1 Dec 2026" in head and "43 configurations, 12 main runs and 31" in head
+
+
+def test_amendment_3_enters_command_r7b_in_panel_small_5():
+    """7 Dec 2026: panel-small-5 gets its member, Command R7B at Q4_K_M on Tiers K, F and A; its names join the
+    judge's redaction list (tier-k-judge-v6); stated in §11, pointed to from the status line, and in the run list."""
+    flat = " ".join(TEXT.split())
+    assert "Amendment 3 (7 December 2026, §11) enters a fifth panel member." in flat.split("- **Team:**")[0]
+    s11 = " ".join(section(TEXT, "## 11. Amendments").split())
+    assert "**Amendment 3 (7 December 2026, the evaluation lead).**" in s11
+    for phrase in ("Command R7B (`panel-small-5`)",
+                   "`CohereLabs/c4ai-command-r7b-12-2024` `4f3d0aa6856e322f2f4480fe65420d5d53d297b8`",
+                   "without an importance matrix", "temperature 0.3", "`tier-k-judge-v6`",
+                   "SHA-256 `9bba881d63128ea49571672ca5ba52de7d7ec41d89f6bf368ab9a5ffac22929a`",
+                   "the run list still has 43 configurations: 12 main runs and 31 marked `later: true`."):
+        assert phrase in s11, phrase
+    tpl = runlog.RUN_LIST.parent / "templates" / "command-r7b-tools.jinja"
+    assert hashlib.sha256(tpl.read_bytes()).hexdigest() == \
+        "9bba881d63128ea49571672ca5ba52de7d7ec41d89f6bf368ab9a5ffac22929a"
+    c = {c["id"]: c for c in RUN_LIST["configurations"]}["panel-small-5"]
+    assert c["model"] == MEMBERS_A3["panel-small-5"] and c["precision"] == "Q4_K_M" and c["later"]
+    assert c["tiers"] == {"K": {"n": 5}, "F": {"n": 5}, "A": {"k": 4}}
+    assert runlog.guard(split="test", config_id="panel-small-5") is None          # the guard accepts it
+    assert "panel-small-6" in runlog.slots_without_member()                       # slot 6 is still empty
+    head = runlog.RUN_LIST.read_text(encoding="utf-8").split("status:", 1)[0]
+    assert "Amendment 3 (7 Dec 2026" in head and "panel-small-5" in head.split("Amendment 3", 1)[1]

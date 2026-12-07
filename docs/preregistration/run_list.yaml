@@ -10,6 +10,8 @@
 # Amendment 2 (1 Dec 2026, preregistration.md §11): the members of panel-small-1 to panel-small-4 are entered,
 # and three outside models of the 16 GB class (gpt-oss-20b, Ministral 3 8B and 14B) join the later runs; the
 # list has 43 configurations, 12 main runs and 31 marked `later: true`.
+# Amendment 3 (7 Dec 2026, preregistration.md §11): the member of panel-small-5 is entered (Command R7B); the
+# counts are unchanged.
 # The main runs are 12 configurations: each target model's base model, its model fine-tuned on all the
 # data, and that model's compressed versions (preregistration.md §6, §8 decision 9). North-Mini-Code's
 # anchor is Q8_0, because its BF16 weights do not fit the 32 GB GPU of the main runs (§8 decision 15).
@@ -116,7 +118,7 @@ configurations:
 
   # ------------------------------------------------------------------ panel slots (run later; members chosen then)
   # Small open models up to about 8B parameters, 4-bit files on Qoherent's RTX 3060s.
-  # Members entered by Amendment 2 (1 Dec 2026): slots 1 to 4.
+  # Members entered by Amendment 2 (1 Dec 2026): slots 1 to 4; by Amendment 3 (7 Dec 2026): slot 5.
   - {id: panel-small-1, model: Qwen3.5-9B, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
   - {id: panel-small-2, model: Gemma-4-E4B-it, precision: Q4_K_M, stage: "panel, small open model", later: true,
@@ -125,7 +127,7 @@ configurations:
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
   - {id: panel-small-4, model: Granite-4.0-H-Tiny, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
-  - {id: panel-small-5, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
+  - {id: panel-small-5, model: c4ai-command-r7b-12-2024, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
   - {id: panel-small-6, model: chosen later, precision: Q4_K_M, stage: "panel, small open model", later: true,
      tiers: {K: {n: 5}, F: {n: 5}, A: {k: 4}}, serves: [H1a, H1b, H1c]}
