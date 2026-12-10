@@ -48,3 +48,5 @@ is available to authorized reviewers. Follow the [quickstart](../../docs/quickst
 to produce a new teammate record.
 
 See [handoff integration checks](handoff-checks.md) for clean-source installation, CPU suites and notebook validation performed during repository integration.
+
+See the [GRC-Bench integration record](grc-bench-integration.md) for the current migration and regression scope. The earlier handoff record describes validation in the original model-development checkout.

@@ -13,6 +13,9 @@ inspection. No VM provisioning, automatic hibernation or benchmark installation.
 For a complete checkout-based synthetic pilot, use the [teammate quickstart](../docs/quickstart.md).
 See the [qualification matrix](../reports/pipeline-validation/README.md) for measured GPU coverage.
 
+Run the commands below from **`grc-bench/finetuning/`** in a separate controller environment.
+Keep GRC-Agent's evaluation environment unchanged.
+
 ## First run
 
 From a copy of this repository, Python 3.11 or later:

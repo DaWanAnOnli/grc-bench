@@ -28,15 +28,38 @@ Colab helper edits were backed up and preserved but excluded from the PR.
 
 ## Broad evaluation regression
 
-The broad pinned sandbox/GNU Radio suite and an unchanged-upstream control
-checkout are being compared. The local workspace lacks historical private data
-at the benchmark's expected `../data/` paths. The Windows-mounted checkout also
-requires process-local Git `safe.directory` for ownership-sensitive tests.
-Focused tests passed after applying that process-local setting; no benchmark
-code or permanent Git configuration was changed to bypass a guard.
+Completed `./gb test -m "not slow"` in the pinned WSL evaluation environment,
+then compared JUnit case IDs/outcomes with an unchanged upstream checkout at
+`62c094a` carrying the same three pre-existing local helper edits.
 
-A broad all-green result is not claimed while those runs are pending. The
-integration does not resolve missing historical datasets, frozen judging inputs
-or site-specific runtime setup by altering the benchmark. Full quality
-benchmark runs, fresh teammate GPU/Colab qualification and knowledge grading
-remain separate pending work. No VM, paid GPU or model API was used here.
+| Outcome | Upstream control | Integrated branch |
+| --- | --- | --- |
+| Passed | 1,509 | 1,513 |
+| Failed | 47 | 47 |
+| Errors | 94 | 94 |
+| Skipped | 19 | 19 |
+| Slow cases deselected | 78 | 78 |
+
+**All 1,669 shared case outcomes are identical.** The four new integration checks
+passed; no new failing shared cases were introduced. Aggregate evidence is in
+[regression-summary.json](regression-summary.json). Raw logs/tracebacks stay in
+the local analysis workspace; no benchmark answers or training data are published.
+
+This is not an all-green suite: both checkouts fail on existing local setup and
+fixture/runtime problems, including missing historical private inputs under
+`../data/`, missing plan/spec resources and sandbox/relay fixture expectations.
+The Windows-mounted Git checkout also needed process-local `safe.directory` for
+ownership-sensitive checks. No permanent Git settings or benchmark guards were
+changed to make tests pass.
+
+The original all-marker sandbox runs were interrupted during long golden-replay
+gates. Their 577 shared reported cases also had identical failure IDs. A completed
+full slow-suite pass is not claimed. The 78 slow cases remain outside the completed
+before/after comparison; use the benchmark's fully provisioned environment to
+validate them. CI's lightweight training/boundary checks passed across Ubuntu and
+Windows on Python 3.11/3.12; those checks do not replace GNU Radio gate replays.
+
+The integration leaves benchmark implementation, pins, data and registered
+protocol unchanged. Fixing the baseline setup failures is separate from this
+migration. Full quality benchmark runs, fresh teammate GPU/Colab qualification
+and knowledge grading remain pending. No paid GPU, VM or model API was used here.
