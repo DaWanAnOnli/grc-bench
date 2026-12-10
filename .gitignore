@@ -14,3 +14,27 @@ runs/*
 .idea/
 Thumbs.db
 .DS_Store
+
+# Fine-tuning: private inputs, local environments and generated model outputs
+finetuning/.venv*/
+finetuning/build/
+finetuning/dist/
+finetuning/*.egg-info/
+finetuning/cache/
+finetuning/runs/
+finetuning/datasets/
+finetuning/checkpoints/
+finetuning/tools/llama.cpp/
+finetuning/**/*.gguf
+finetuning/**/*.safetensors
+finetuning/**/*.pt
+finetuning/**/*.pth
+finetuning/**/*.bin
+finetuning/**/*.zip
+finetuning/**/*.whl
+finetuning/**/*.partial
+finetuning/.env
+finetuning/.env.*
+!finetuning/.env.example
+finetuning/**/rclone.conf
+finetuning/**/*.pem
