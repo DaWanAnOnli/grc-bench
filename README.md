@@ -3,12 +3,15 @@
 Execution-grounded GNU Radio evaluation and a separate Q&A + tool-trace
 fine-tuning workflow (Team JJJP × Qoherent, UofT MScAC).
 
-| What you need | Start here |
-| --- | --- |
-| Set up or run evaluation | [Evaluation setup](docs/EVALUATION.md) |
-| Fine-tune a model | [Training setup](finetuning/README.md) |
-| Send the final model / pipeline to a teammate | [Team handoff](handoff/finetuning/README.md) |
-| Find protocols, reference guides or historical records | [Documentation map](docs/README.md) |
+| Workflow | Start here | Main input → output |
+| --- | --- | --- |
+| **Evaluation** | [Evaluation guide](docs/EVALUATION.md) | Model endpoint + benchmark configuration → graded results and run records |
+| **Fine-tuning** | [Fine-tuning guide](finetuning/README.md) | Reviewed Q&A + traces → adapter/checkpoints and verified model export |
+
+These are the two user-facing workflows. Their setup, required access, expected
+outputs and reproducibility records are in the corresponding guide. Supporting
+protocols, package templates and history are indexed in the
+[documentation map](docs/README.md).
 
 ## Evaluation entry point
 
@@ -34,7 +37,7 @@ Keep the training controller separate from GRC-Agent's environment.
 - `docs/preregistration/`: authoritative frozen protocol and declared test configurations.
 - `docs/guidelines/`, `docs/checklists/`: maintained annotation/review instructions.
 - `tests/`, `tests/fixtures/`: regression coverage and synthetic fixture tasks.
-- `handoff/`: workflow-specific package templates and training-exclusion contracts.
+- `handoff/`: supporting agent/Colab package templates and training-exclusion references; not a third workflow.
 - `reports/`: generated reports and dated execution/review evidence; not setup instructions.
 - `runs/`: append-only registered test-run log; ordinary run outputs are ignored.
 - `finetuning/`: independent training package, examples and its results/operations guides.

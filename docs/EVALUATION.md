@@ -1,10 +1,10 @@
 # Evaluation setup and operation
 
 This guide covers the repository-root evaluator. Training uses its own
-[setup guide](../finetuning/README.md) and environment. No private input, GPU
-rental, model download or external API run is started by reading this guide.
+[setup guide](../finetuning/README.md) and environment. Run evaluation commands from the repository root and retain the run records
+described below.
 
-## 1. Choose the workflow
+## 1. Choose the evaluation task
 
 - **Evaluate shipped benchmark items:** install the pinned evaluator/agent, set
   up the sandbox and knowledge databases, then supply the model endpoint and
@@ -80,9 +80,9 @@ The model must be available through the backend expected by the relevant command
 `./gb fetch` downloads the pinned plumbing model and llama.cpp; `--cuda` selects
 its CUDA downloads. These downloads are separate from private training datasets.
 
-For the final fine-tuned Nanbeige model, follow the [team handoff](../handoff/finetuning/README.md):
-verify the merged GGUF hash, use the pinned server/native template, and distinguish
-the server alias from registered IDs `nb-q8-final` / `nb-q4-final`.
+For final Nanbeige, use the [final-model procedure](#final-nanbeige-model) below.
+For another model, follow the same protocol and provenance requirements with its
+actual artifact hash, native template and declared configuration.
 
 DEV is for engineering and selection. `./gb e2e` is a DEV pipeline check, not a
 full benchmark score. Test-split runs must follow the
@@ -92,6 +92,109 @@ settings, approval flags and logging. For example, Tier K's CLI requires
 `--allow-test` and a declared `--config-id` for a test run. Do not copy a short DEV
 command or placeholder rubric into a claimed full evaluation. Record endpoint,
 model hash, hardware, caps and code revisions with every result.
+
+## Final Nanbeige model
+
+Use candidate **`nanbeige-final-core-v1`**. Obtain Viewer access to the
+[model folder](https://drive.google.com/drive/folders/1rzlRsBJUPHpE8hT54pe0__cS1CxhUd2c),
+then download **`Nanbeige-Q8_0.gguf`**. The
+[artifact manifest](../finetuning/models/final-nanbeige/manifest.json) records
+exact filenames, sizes, SHA-256 hashes, base revision and training provenance.
+The Q4_K_M export is an optional separate quantization comparison. A merged GGUF
+needs no adapter, private training dataset or original base weights to load.
+Never substitute a base-model download or a synthetic pilot model for this artifact.
+
+From the repository root, using Python 3.11+ for the checksum helper:
+
+```bash
+python3 finetuning/tools/verify_final_model.py /absolute/path/Nanbeige-Q8_0.gguf
+```
+
+### Serve the verified model
+
+Use llama.cpp **b12020**, source commit
+`0ec4027a2a0183de87c007069adddc06e665f7de`, on a Linux x86_64 NVIDIA host.
+The CUDA release needs a CUDA 12.8-compatible NVIDIA driver. From the repository root:
+
+```bash
+VARIANT=cuda bash finetuning/serve/install_llamacpp.sh
+GGUF=/absolute/path/Nanbeige-Q8_0.gguf bash finetuning/serve/run_local.sh nanbeige42 q8_0
+```
+
+The installer needs Bash, Python, curl, tar and GitHub access. Its Linux default
+is CPU, so keep `VARIANT=cuda` explicit. To reuse an existing correct build,
+set `LLAMA_CPP_DIR` to its binary directory consistently for install/launch.
+`GGUF` explicitly selects the final model; the helper does not obtain the final
+weights from Drive. Do not use the base-model download/conversion route for them.
+Keep the endpoint private, or use the launcher's authenticated exposure.
+
+The three identifiers have different roles:
+
+| Identifier | Meaning |
+| --- | --- |
+| `nanbeige-final-core-v1` | Artifact/candidate identity in your experiment record |
+| `nanbeige42` | Model alias exposed by the server |
+| `nb-q8-final` / `nb-q4-final` | Already declared benchmark configuration for the corresponding precision |
+
+Never label Q8 as BF16, use an undeclared ID for a test-split run, or change the
+frozen run list to fit DEV results. The final configurations require K/F n=5
+and A k=4 under the current run list. Use the declared protocol, caps and settings.
+The saved small DEV comparison used 65,536 serving context, thinking disabled,
+temperature 0.6 and one attempt per task. Training context was 16,384. Those
+are provenance fields, not instructions to override the full benchmark protocol.
+Client settings must be explicit; server defaults alone do not fix thinking,
+sampling or output caps. Formal full evaluation/knowledge grading is recorded
+separately from the [development results](../finetuning/docs/RESULTS.md#model-development).
+
+### Native template
+
+The [manifest](../finetuning/models/final-nanbeige/manifest.json) pins
+`finetuning/serve/templates/nanbeige42.jinja` and its SHA-256. It joins GRC-Agent's
+two leading system messages with a blank line; otherwise it retains Nanbeige's
+native template. The original single-system template fails on this agent input.
+Do not replace it with an arbitrary upstream version without serialization checks.
+
+### Optional one-answer DEV check
+
+After setup and with the server running, this requests actual model compute.
+It uses one DEV item and greedy decoding for a plumbing check, not a quality score
+or the registered test protocol. Choose a new output directory each time:
+
+```bash
+./gb tier-k run --split dev --base-url http://127.0.0.1:8080/v1 --model nanbeige42 \
+  --config-id dev-nanbeige-final --n 1 --limit 1 \
+  --sampling '{"temperature":0,"seed":42,"chat_template_kwargs":{"enable_thinking":false}}' \
+  --out "$HOME/grc-bench-work/nanbeige-final-dev"
+./gb tier-k score "$HOME/grc-bench-work/nanbeige-final-dev"
+```
+
+Scoring can create a judge queue; it does not automatically complete formal
+knowledge grading. For full evaluation, use the declared sample counts, approved
+settings and each tier's actual command instead of this limited DEV example.
+
+## Reproduce and record an evaluation
+
+Pin the evaluator commit before running (`git rev-parse HEAD` and `git status --short`),
+then record the agent commit, GNU Radio/catalog version, llama.cpp build, GPU/driver,
+model filename/hash/precision, native template hash, endpoint alias, configuration ID,
+item split, sample count, sampling/seed/thinking and token/tool/time caps. Record
+all intentional protocol departures. A version string alone is not the run identity.
+
+| Output | What it establishes |
+| --- | --- |
+| `reports/environment.json` from `./gb env` | Actual machine/software record; generated output, review before committing |
+| Tier-K output `manifest.json`, `answers.jsonl`, `scores.jsonl`, `summary.json` and judge outputs | Inputs/settings, generated answers, scoring routes and grading completion |
+| Tier-A/F episode `episode.json`, `result.json`, transcript/tool traces and grader outputs | Requested episode, execution, failure/cap behavior and outcome |
+| `runs/test_run_log.jsonl` | Append-only registration written before an approved test run |
+
+Keep raw answers, episodes and credentials in approved private storage. Share
+aggregates, failures, provenance and the exact protocol with Qoherent. Missing
+or failed judge requests are not completed grades. Preserve unsuccessful runs;
+low loss, a native probe or an old report is not evidence of task accuracy.
+To repeat a result, restore the same authorized inputs and immutable versions,
+use the recorded settings and a fresh output directory. Do not reuse an old
+result directory or bypass the run-log/sandbox guards. Seeds alone do not promise
+bitwise generation across hardware/runtimes.
 
 ## 4. Source inputs and permissions
 
