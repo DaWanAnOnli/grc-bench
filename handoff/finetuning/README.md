@@ -4,8 +4,11 @@ Everything needed for the reusable training pilot is now in GRC-Bench under
 `finetuning/`. Evaluation still starts at the root `./gb` launcher. Keep the
 training controller, model runtimes and GRC-Agent evaluation environment separate.
 
-Code branch: [handoff/finetuning](https://github.com/DaWanAnOnli/grc-bench/tree/handoff/finetuning).
-Record `git rev-parse HEAD` before each pilot/evaluation.
+Review candidate: [PR #1](https://github.com/DaWanAnOnli/grc-bench/pull/1), on
+[handoff/finetuning](https://github.com/DaWanAnOnli/grc-bench/tree/handoff/finetuning).
+After approval, distribute the exact tagged release commit. The proposed tag is
+`finetuning-v0.1.0`; it is not published yet. Record `git rev-parse HEAD` before
+each pilot/evaluation. See the [release checklist](../../finetuning/docs/release.md).
 
 ## Send to the pipeline-pilot teammate
 
@@ -27,8 +30,10 @@ Return the Git commit, OS/GPU/driver, commands/errors, `prepared/report.json`,
 `check.json`, `result.json`, `export-hf/checksums.json` and `export-hf/probe.json`.
 The expected probe has `valid_native_tool_call: true`. Stop/hibernate rented
 compute when done or when further compute is not needed. This pilot verifies
-software operation, not model quality. An independent fresh-host GPU run remains
-pending; no fresh Colab qualification is claimed.
+software operation, not model quality. Teammate success has been reported; the
+[verification record](../../finetuning/reports/pipeline-validation/teammate-verification.json)
+awaits the exact model, commit, hardware and stages. No specific fresh-OS/Colab
+coverage is inferred from that report.
 
 ## Send to the final-model evaluator
 

@@ -1,4 +1,4 @@
-# Reusable-pipeline qualification â€” December 10, 2026
+# Reusable-pipeline qualification — December 10, 2026
 
 The pipeline is an experimental teammate pilot, with scoped engineering checks.
 These results establish selected software paths, not model quality or support
@@ -8,9 +8,9 @@ for arbitrary architectures. The CLI's broad experimental labels are retained.
 | --- | --- | --- |
 | Nanbeige-3B | Four updates, interrupted Drive restore, exact resume, HF + Q8 native echo | 20.35 GiB |
 | Qwen3-4B | Four updates, interrupted Drive restore, exact resume, HF + Q8 native echo | 14.64 GiB |
-| North-Mini-Code | Profile present; no GPU qualification of this reusable pipeline | â€” |
-| Qwen3-8B | Profile present; not GPU-qualified | â€” |
-| Llama-3.1-8B | Profile present; not GPU-qualified; gated model access required | â€” |
+| North-Mini-Code | Profile present; no GPU qualification of this reusable pipeline | — |
+| Qwen3-8B | Profile present; not GPU-qualified | — |
+| Llama-3.1-8B | Profile present; not GPU-qualified; gated model access required | — |
 
 Hardware was one Linux A100 80 GB PCIe, NVIDIA driver 570.195.03. Preflight
 performed full 16,384-token backward/optimizer/save/reload checks. Fresh-controller
@@ -36,7 +36,11 @@ nine critical training/data/recovery modules were byte-identical to the shipped
 wheel, and the shipped standalone verifier was tested on its actual HF export.
 Qwen and the exact two-step walkthrough used the shipped v1 wheel.
 
-**Pending:** independent teammate setup on a fresh GPU OS, fresh Colab walkthrough,
+**Teammate feedback (December 11):** success reported by the user. The
+[verification record](teammate-verification.json) captures the report without
+inferring unreported hardware or stages.
+
+**Still unconfirmed:** detailed teammate fresh-GPU-OS coverage, fresh Colab walkthrough,
 longer quality runs and GPU qualification of the other three profiles. The
 optional fresh-OS GGUF build helper has syntax checks only. Handoff source/docs
 integration receives CPU checks; no additional paid GPU run is claimed.

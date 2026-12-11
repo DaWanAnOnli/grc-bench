@@ -25,3 +25,12 @@ jobs:
       - name: Check benchmark integration boundaries
         working-directory: .
         run: python -m pytest tests/test_finetuning_handoff.py -q
+      - name: Build committed review artifacts
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: python tools/build_release.py --ref ${{ github.sha }} --out "${{ runner.temp }}/finetuning-release"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        with:
+          name: finetuning-review-${{ github.sha }}
+          path: ${{ runner.temp }}/finetuning-release/
+          if-no-files-found: error

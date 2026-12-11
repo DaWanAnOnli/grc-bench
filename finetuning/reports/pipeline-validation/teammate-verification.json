@@ -1,0 +1,19 @@
+{
+  "reported_on": "2026-12-11",
+  "source": "User report in delivery chat",
+  "reported_outcome": "Teammate verbally reported that the pipeline worked, with worse performance than baseline",
+  "evidence_level": "user-reported; detailed scope and artifacts not yet supplied",
+  "tested_commit": null,
+  "model_profile": null,
+  "gpu": null,
+  "os": null,
+  "stages_completed": null,
+  "evidence_artifacts": [],
+  "interpretation": "Reported operation of a fine-tuning run, not a controlled quality improvement or documented end-to-end acceptance. Model, commit, GPU, dataset, recipe, export/probe and metric evidence remain unspecified.",
+  "quality_observation": {
+    "reported_comparison": "worse than baseline",
+    "formal_scores_supplied": false,
+    "user_hypothesis": "possibly because it was a tiny fine-tune",
+    "cause_verified": false
+  }
+}

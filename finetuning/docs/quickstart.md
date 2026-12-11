@@ -24,15 +24,24 @@ No benchmark items are ingested automatically as training data.
 
 ## Install in a clean controller environment
 
-Clone the approved handoff revision into a directory you own. Record the commit
-from `git rev-parse HEAD` for your run. During review use `handoff/finetuning`;
-after approval use the agreed release commit, not an arbitrary later branch tip.
+During review, clone the candidate branch and record its exact commit:
 
 ```bash
 git clone --branch handoff/finetuning https://github.com/DaWanAnOnli/grc-bench.git
 cd grc-bench/finetuning
 git rev-parse HEAD
 ```
+
+After approval, use the published release tag instead of the moving branch.
+The proposed `finetuning-v0.1.0` tag is **not available until the maintainer publishes it**:
+
+```bash
+# After that tag is published:
+git clone --branch finetuning-v0.1.0 https://github.com/DaWanAnOnli/grc-bench.git
+cd grc-bench/finetuning
+```
+
+See the [release checklist](release.md) for versioned artifacts and checksums.
 
 Then run:
 
@@ -162,15 +171,6 @@ before opening it. Its `REPO` must point to `/content/grc-bench/finetuning`,
 not the benchmark root. Set another path if needed. Its defaults use the
 synthetic examples and two updates. GPU check, training and export switches are
 off. A fresh Colab walkthrough is still pending.
-
-## Optional frozen teammate ZIP
-
-The [private v1 bundle](https://drive.google.com/file/d/1XdXV3MlpJbuQ1-3kC8tjmhOglcoBCixh/view)
-is an alternative to cloning. Follow its own `START_HERE.md` and `verify_bundle.py`;
-it has a different source layout. Its SHA-256 is
-`6dee6026e8fccd6eddd642b8ce6cc413564e75be99ed291c4b14cfee9aae824a`.
-It contains no weights or private training data. Request Viewer access from the
-owner if needed. Do not combine its instructions with the checkout paths above.
 
 ## If something fails
 

@@ -30,3 +30,16 @@ Do not publish tokens, raw benchmark answers, training releases or complete
 snapshots in Git. Viewer access to private artifact folders must be arranged
 separately. A maintainer-approved Git release should be built from the exact
 reviewed commit; no new release or ownership transfer is implied by this branch.
+
+## Historical frozen teammate ZIP
+
+The [private v1 bundle](https://drive.google.com/file/d/1XdXV3MlpJbuQ1-3kC8tjmhOglcoBCixh/view)
+is an alternative to cloning. Follow its own `START_HERE.md` and `verify_bundle.py`;
+it has a different source layout. Its SHA-256 is
+`6dee6026e8fccd6eddd642b8ce6cc413564e75be99ed291c4b14cfee9aae824a`.
+It contains no weights or private training data. Request Viewer access from the
+owner if needed. Do not combine its instructions with the checkout paths above.
+
+
+Use the repository/release instructions for new deliveries. This older frozen ZIP
+is retained only for reproducing its original walkthrough and artifact hashes.

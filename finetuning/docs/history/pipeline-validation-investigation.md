@@ -1,4 +1,4 @@
-# Validation record â€” 9 December 2026
+# Validation record — 9 December 2026
 
 Status: **CPU-tested experimental preview. No real GPU qualification claimed.**
 

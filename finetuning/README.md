@@ -7,6 +7,8 @@ The existing root `./gb` evaluation workflow remains authoritative.
 
 | Task | Start here |
 | --- | --- |
+| Review and release this delivery | [Release checklist](docs/release.md) |
+| Support scope and new models | [Support policy](docs/support.md) |
 | What to send a teammate | [Handoff checklist](../handoff/finetuning/README.md) |
 | Run the synthetic two-update pilot | [Quickstart](docs/quickstart.md) |
 | Use the guided notebook | [finetune_models.ipynb](colab/finetune_models.ipynb) |
@@ -18,8 +20,9 @@ The existing root `./gb` evaluation workflow remains authoritative.
 | Contribute / run CPU checks | [Testing](docs/testing.md) |
 
 Nanbeige and Qwen3-4B have scoped short-run A100 engineering checks. Other
-profiles remain GPU-unqualified; the independent fresh-host teammate GPU pilot
-remains pending. Software smoke checks are separate from model-quality results.
+profiles remain GPU-unqualified. Teammate success was reported on December 11;
+its exact model, environment and completed stages still need to be recorded.
+See the [verification record](reports/pipeline-validation/teammate-verification.json). Software smoke checks are separate from model-quality results.
 Final Nanbeige's small DEV screen is recorded; independent full-benchmark
 execution and formal knowledge grading remain pending.
 

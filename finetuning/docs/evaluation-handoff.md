@@ -1,4 +1,4 @@
-# Final Nanbeige Ã¢â€ â€™ teammate full evaluation
+# Final Nanbeige â†’ teammate full evaluation
 
 Use candidate **`nanbeige-final-core-v1`**, not a pipeline smoke-test model and
 not the downloaded Nanbeige base. Start with its Q8_0 merged GGUF to preserve
