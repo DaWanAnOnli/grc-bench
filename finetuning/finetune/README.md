@@ -10,8 +10,8 @@ same engine drives the [guided notebook](../colab/finetune_models.ipynb) and CLI
 Training supports one Linux NVIDIA GPU; Windows/macOS support preparation and
 inspection. No VM provisioning, automatic hibernation or benchmark installation.
 
-For a complete checkout-based synthetic pilot, use the [teammate quickstart](../docs/quickstart.md).
-See the [qualification matrix](../reports/pipeline-validation/README.md) for measured GPU coverage.
+For a complete checkout-based synthetic pilot, use the [teammate quickstart](../README.md#install-in-a-clean-controller-environment).
+See the [qualification matrix](../docs/RESULTS.md#software-qualification) for measured GPU coverage.
 
 Run the commands below from **`grc-bench/finetuning/`** in a separate controller environment.
 Keep GRC-Agent's evaluation environment unchanged.
@@ -216,8 +216,7 @@ Before marking each profile supported: authorize a separate GPU session, run its
 full preflight and short train, interrupt/resume on a fresh host, compare adapters,
 merge/export/reload, inspect valid tool calls in the target runtime, then have a
 teammate follow the notebook without assistance. Llama additionally needs licensed
-checkpoint access. This work is not charged to the current NMC experiment by
-default. See [approved scope](SPEC.md) and [validation record](VALIDATION.md).
+checkpoint access. Run GPU qualification as an explicitly budgeted task. See [approved scope](SPEC.md) and [validation record](VALIDATION.md).
 
 ## Audited source provenance
 

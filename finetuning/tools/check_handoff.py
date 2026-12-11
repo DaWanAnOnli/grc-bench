@@ -31,9 +31,7 @@ def check():
         assert source['model']['files'][export['file']] == export['sha256']
         assert re.fullmatch('[0-9a-f]{64}', export['sha256']) and export['bytes'] > 0
     # Resolve links in the new entry documentation; legacy documents remain historical.
-    paths = [ROOT / 'README.md', ROOT / 'finetune/VALIDATION.md']
-    paths += [ROOT / 'docs' / (name + '.md') for name in ('quickstart','data','historical-workflows','reproduction','testing','evaluation-handoff','teammate-handoff','support','release')]
-    paths += list((ROOT / 'reports').glob('*/README.md'))
+    paths = [ROOT / 'README.md', ROOT / 'finetune/README.md', ROOT / 'finetune/SPEC.md', ROOT / 'finetune/VALIDATION.md', ROOT / 'docs/RESULTS.md', ROOT / 'docs/OPERATIONS.md', ROOT.parent / 'handoff/finetuning/README.md']
     for path in paths:
         content = path.read_text(encoding='utf-8')
         assert not any(bad in content for bad in ('\u00e2\u20ac', '\u00c3\u00a2', '\u00c2\u00a0')), ('Encoding artifacts', path)

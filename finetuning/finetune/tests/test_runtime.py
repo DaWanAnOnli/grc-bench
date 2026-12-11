@@ -1,4 +1,4 @@
-"""Regression cases found in the second review, including a CPU run lifecycle."""
+"""Runtime isolation, reproducibility and CPU lifecycle regressions."""
 import contextlib
 import copy
 import json

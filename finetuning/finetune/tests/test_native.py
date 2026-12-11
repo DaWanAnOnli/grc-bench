@@ -15,18 +15,12 @@ from finetune.serialization import encode
 from test_pipeline import qna, trace
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULTS = {
-    'north-mini-code': ROOT.parent / 'analysis/north-preparation-2026-12-08/tokenizer',
-    'nanbeige-3b': ROOT / 'dataset/nanbeige_sft_first/prepared-v2/tokenizer',
-    'qwen3-4b': ROOT.parent / 'analysis/pipeline-validation-2026-12-09/native-templates/qwen3-4b',
-    'qwen3-8b': ROOT.parent / 'analysis/pipeline-validation-2026-12-09/native-templates/qwen3-8b',
-}
-PATHS = {**DEFAULTS, **json.loads(os.environ.get('QOHERENT_FT_TOKENIZERS', '{}'))}
+PATHS = json.loads(os.environ.get('QOHERENT_FT_TOKENIZERS', '{}'))
 
 
 class NativeTests(unittest.TestCase):
     def tokenizer(self, name):
-        if not Path(PATHS.get(name, '/missing')).exists():
+        if not PATHS.get(name) or not Path(PATHS[name]).is_dir():
             self.skipTest('Provide pinned local tokenizer path with QOHERENT_FT_TOKENIZERS JSON')
         try:
             from transformers import AutoTokenizer

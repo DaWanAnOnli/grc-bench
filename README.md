@@ -1,23 +1,18 @@
 # GRC-Bench
 
-The execution-grounded benchmark for language models working with GNU Radio (Team JJJP Ã— Qoherent,
-UofT MScAC). This folder holds the code, the benchmark items and the reports that implement the
-evaluation plan in `../benchmark and evaluation/Benchmark_Evaluation_Plan_to_7Dec.docx` (CAD 504 plan).
+Execution-grounded evaluation for language models working with GNU Radio,
+plus the reusable Q&A + tool-trace fine-tuning workflow (Team JJJP × Qoherent,
+UofT MScAC).
 
-> **Status:** the parts of the plan that need no money, outside GPU or API access are built, and the
-> G2 pre-registration is drafted for the team's sign-off. Every review sheet is filled in by Claude
-> review agents under the review protocol (`docs/guidelines/review_protocol.md`): two independent
-> reviewers, an expert agent for every disagreement, and decision rules in code. See
-> [Status](#status), `reports/review_summary.md` and `reports/compliance_review.md`.
+- **Run evaluation:** use `./gb` below and the [registered benchmark protocol](docs/preregistration/preregistration.md).
+- **Fine-tune a model:** start at [finetuning/](finetuning/README.md).
+- **Send the delivery to a teammate:** use the [handoff guide](handoff/finetuning/README.md).
 
-## Fine-tuning and final-model delivery
-
-The [teammate handoff](handoff/finetuning/README.md) now covers the reusable
-Q&A + trace fine-tuning pilot, final Nanbeige artifacts and result interpretation.
-Start at [finetuning/](finetuning/README.md) for training; install its controller
-from that subdirectory in its own environment. Continue to use the original
-`./gb` workflow below for evaluation. Training does not modify benchmark items,
-splits, graders, pins or the declared test-run list.
+The benchmark's `v1.0` freeze and registered amendments remain authoritative.
+`finetuning-v0.1.0` versions the training delivery separately. Benchmark protocol,
+review and regression files are retained because they define or verify the
+evaluation; they are not additional onboarding workflows. Fine-tuning results and
+engineering qualification are recorded separately from full benchmark scores.
 
 ## How to run
 

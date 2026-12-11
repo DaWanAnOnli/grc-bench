@@ -27,7 +27,7 @@ def runtime_identity(mapping):
                              allow_nan=False, separators=(',', ':')).encode())
 
 
-def build(ref, destination):
+def build(ref, destination, release=False):
     repo = Path(git(Path(__file__).resolve().parent, 'rev-parse', '--show-toplevel').decode().strip())
     commit = git(repo, 'rev-parse', '--verify', ref + '^{commit}').decode().strip()
     destination = Path(destination).resolve()
@@ -89,8 +89,8 @@ def build(ref, destination):
         with gzip.GzipFile(filename='', mode='wb', fileobj=compressed, mtime=0) as stream:
             stream.write(source_tar)
         artifacts = {wheel.name: wheel.read_bytes(), prefix.rstrip('/') + '.tar.gz': compressed.getvalue()}
-        manifest = {'status': 'review candidate; not a published release', 'source_commit': commit,
-                    'package': metadata['name'], 'version': version, 'proposed_tag': f'finetuning-v{version}',
+        manifest = {'status': 'release build' if release else 'review candidate; not a published release', 'source_commit': commit,
+                    'package': metadata['name'], 'version': version, 'tag': f'finetuning-v{version}',
                     'runtime_code_fingerprint': fingerprint, 'builder_python': platform.python_version(),
                     'builder_uv': uv, 'artifacts': {name: {'bytes': len(data), 'sha256': digest(data)}
                                                    for name, data in artifacts.items()}}
@@ -109,5 +109,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ref', default='HEAD', help='Exact committed source ref (default HEAD)')
     parser.add_argument('--out', type=Path, required=True, help='Parent output directory outside this checkout')
+    parser.add_argument('--release', action='store_true', help='Label an approved release build; does not publish')
     options = parser.parse_args()
-    build(options.ref, options.out)
+    build(options.ref, options.out, options.release)
