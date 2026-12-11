@@ -1,5 +1,7 @@
 # For the training team: what GRC-Bench needs you to keep out of training
 
+> Current role: benchmark training-exclusion reference. For the reusable training workflow use the [fine-tuning setup](../../finetuning/README.md). Delivery-status wording below is a dated authorship record, not the current run or approval status.
+
 From the GRC-Bench evaluation team, 22 Oct 2026. Status: draft for team review; not yet sent.
 Claude (Anthropic) wrote the tooling and these files. Claude never repairs, generates or changes
 training data. Its review agents judge pairs of training questions (the twin thresholds) and check a

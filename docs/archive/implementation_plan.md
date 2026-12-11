@@ -1,5 +1,7 @@
 # Plan: GRC-Bench build — everything executable now (CAD 504 plan)
 
+> Historical record, relocated from `docs/implementation_plan.md`. It records dated decisions or requests; it is not a current task list or setup guide. Use the [current documentation](../README.md). Original text is retained below.
+
 ## Context
 The CAD 504 evaluation plan (`benchmark and evaluation/Benchmark_Evaluation_Plan_to_7Dec.docx`) and the methodology proposal (`Methodology_Proposal_to_7Dec.docx`) are written. Joel asked to:
 - execute every part that needs no money, GPU or outside access;

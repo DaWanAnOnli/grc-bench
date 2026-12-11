@@ -2,7 +2,7 @@
 
 Implements eval plan §5.4 ("Two-person review": everything needed to solve a task must be in the
 instruction or the starting flowgraph), together with §4.3 (Tier F), §5.3 (pruning) and the 16 Oct
-decision in [the approved plan](../implementation_plan.md) ("Tier F runs in GRC-Agent's harness as
+decision in [the approved plan](../archive/implementation_plan.md) ("Tier F runs in GRC-Agent's harness as
 'one lookup + one edit'", and its oracle policy).
 
 Two review agents (`R1`, `R2`) review every Tier-F task, test and dev, before it is used, under the

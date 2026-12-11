@@ -25,6 +25,9 @@ jobs:
       - name: Check benchmark integration boundaries
         working-directory: .
         run: python -m pytest tests/test_finetuning_handoff.py -q
+      - name: Check current repository documentation
+        working-directory: .
+        run: python -m pytest tests/test_team_docs.py -k "document_is_plain_markdown_with_a_title or relative_links_resolve or no_document_or_template_quotes_a_test_item_or_carries_the_canary" -q
       - name: Build committed review artifacts
         if: runner.os == 'Linux' && matrix.python == '3.12'
         run: python tools/build_release.py --ref ${{ github.sha }} --out "${{ runner.temp }}/finetuning-release"

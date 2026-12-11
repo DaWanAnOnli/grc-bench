@@ -1,5 +1,7 @@
 # Request to Qoherent (draft for Joel)
 
+> Historical record, relocated from `handoff/qoherent/request_draft.md`. It records dated decisions or requests; it is not a current task list or setup guide. Use the [current documentation](../README.md). Original text is retained below.
+
 Draft, 22 Oct 2026. Not sent. Joel edits and sends it, or raises the points at the next client
 meeting. Claude (Anthropic) drafted it.
 
