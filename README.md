@@ -1,14 +1,18 @@
 # GRC-Bench
 
-The execution-grounded benchmark for language models working with GNU Radio (Team JJJP × Qoherent,
-UofT MScAC). This folder holds the code, the benchmark items and the reports that implement the
-evaluation plan in `../benchmark and evaluation/Benchmark_Evaluation_Plan_to_7Dec.docx` (CAD 504 plan).
+Execution-grounded evaluation for language models working with GNU Radio,
+plus the reusable Q&A + tool-trace fine-tuning workflow (Team JJJP × Qoherent,
+UofT MScAC).
 
-> **Status:** the parts of the plan that need no money, outside GPU or API access are built, and the
-> G2 pre-registration is drafted for the team's sign-off. Every review sheet is filled in by Claude
-> review agents under the review protocol (`docs/guidelines/review_protocol.md`): two independent
-> reviewers, an expert agent for every disagreement, and decision rules in code. See
-> [Status](#status), `reports/review_summary.md` and `reports/compliance_review.md`.
+- **Run evaluation:** use `./gb` below and the [registered benchmark protocol](docs/preregistration/preregistration.md).
+- **Fine-tune a model:** start at [finetuning/](finetuning/README.md).
+- **Send the delivery to a teammate:** use the [handoff guide](handoff/finetuning/README.md).
+
+The benchmark's `v1.0` freeze and registered amendments remain authoritative.
+`finetuning-v0.1.0` versions the training delivery separately. Benchmark protocol,
+review and regression files are retained because they define or verify the
+evaluation; they are not additional onboarding workflows. Fine-tuning results and
+engineering qualification are recorded separately from full benchmark scores.
 
 ## How to run
 
@@ -66,16 +70,16 @@ directories live outside the repository, in `~/grc-bench-cache` and `~/grc-bench
 | Package | Plan section | Command |
 |---|---|---|
 | `common/` | paths, pins, sandbox (bubblewrap), canary, item schemas, 4K tool-output cap; the Colab package | `env`, `baseline`, `fetch`, `reference`, `audit`, `colab-package` |
-| `splits/` | §4.1 dev split, anchor and CI subsets | `split-dev` |
-| `labels/` | §4.2 task-type labels | `labels` |
-| `contamination/` | §6 8-gram, TF-IDF and embedding overlap; audit of Qoherent's agent traces | `contamination`, `traces` |
-| `tier_k/` | §4.2, §5.2 knowledge items, GNU Radio behaviour questions, question prompt, rubrics, rule-cascade scoring, B1 retriever | `tier-k-items`, `blocks`, `blockq`, `calc`, `rubrics`, `placeholder-rubrics`, `score-k`, `retriever` |
-| `tier_f/` | §4.3, §5.4 validity ladder V1–V5, seeds, tasks, gates | `ladder`, `seeds`, `tier-f` |
-| `tier_a/` | §4.4 headless GRC-Agent runner, tasks, grader; the same runner for any request and its shareable zip (`handoff/agent_runner.md`) | `tier-a`, `agent`, `agent-package` |
-| `tier_e/` | §4.5 speed and memory protocol | `tier-e` |
-| `stats/` | §9 analysis functions; the pre-registration's generated appendices | `stats`, `prereg` |
-| `runlog/` | §4.1 test-run log | `runlog` |
-| `review/` | §5.2–§5.4 review protocol: blinded inputs, declared agent runs, decision rules, filled sheets, checks | `review` |
+| `splits/` | Â§4.1 dev split, anchor and CI subsets | `split-dev` |
+| `labels/` | Â§4.2 task-type labels | `labels` |
+| `contamination/` | Â§6 8-gram, TF-IDF and embedding overlap; audit of Qoherent's agent traces | `contamination`, `traces` |
+| `tier_k/` | Â§4.2, Â§5.2 knowledge items, GNU Radio behaviour questions, question prompt, rubrics, rule-cascade scoring, B1 retriever | `tier-k-items`, `blocks`, `blockq`, `calc`, `rubrics`, `placeholder-rubrics`, `score-k`, `retriever` |
+| `tier_f/` | Â§4.3, Â§5.4 validity ladder V1â€“V5, seeds, tasks, gates | `ladder`, `seeds`, `tier-f` |
+| `tier_a/` | Â§4.4 headless GRC-Agent runner, tasks, grader; the same runner for any request and its shareable zip (`handoff/agent_runner.md`) | `tier-a`, `agent`, `agent-package` |
+| `tier_e/` | Â§4.5 speed and memory protocol | `tier-e` |
+| `stats/` | Â§9 analysis functions; the pre-registration's generated appendices | `stats`, `prereg` |
+| `runlog/` | Â§4.1 test-run log | `runlog` |
+| `review/` | Â§5.2â€“Â§5.4 review protocol: blinded inputs, declared agent runs, decision rules, filled sheets, checks | `review` |
 
 ## Rules this code enforces
 
@@ -97,7 +101,7 @@ directories live outside the repository, in `~/grc-bench-cache` and `~/grc-bench
 
   The decision rules are code (`./gb review`), and every factual claim is checked by a quoted source
   or a run. Every agent run is declared in `reviews/review_log.jsonl`. Claude never changes training
-  data. Anthropic models are excluded from the model panel. Pre-registration §10 lists what this
+  data. Anthropic models are excluded from the model panel. Pre-registration Â§10 lists what this
   departs from in the evaluation plan.
 
 ## Fresh GNU Radio question sets
@@ -133,5 +137,5 @@ reference minus fresh, paired by slot, clustered by block). There is no test/tra
 
 The reviews of every drafted item (`handoff/review_sheets/`) follow the review protocol; their decided
 records are in `reviews/` and their summary in `reports/review_summary.md`. Waiting for the team: the
-decisions in pre-registration §8. Waiting for access: model runs, judge calibration and the throughput
+decisions in pre-registration Â§8. Waiting for access: model runs, judge calibration and the throughput
 pilot (`handoff/joel_actions.md`).

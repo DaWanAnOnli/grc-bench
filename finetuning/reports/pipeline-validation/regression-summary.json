@@ -1,0 +1,48 @@
+{
+  "scope": "Completed non-slow evaluation regression in pinned Linux environment",
+  "shared_cases": 1669,
+  "new_failing_shared_cases": [],
+  "new_integration_cases": [
+    [
+      [
+        "tests.test_finetuning_handoff",
+        "test_final_artifact_matches_registered_precision_and_server_pin"
+      ],
+      "passed"
+    ],
+    [
+      [
+        "tests.test_finetuning_handoff",
+        "test_new_document_links_resolve_inside_repository"
+      ],
+      "passed"
+    ],
+    [
+      [
+        "tests.test_finetuning_handoff",
+        "test_qualified_runtime_bytes_are_unchanged"
+      ],
+      "passed"
+    ],
+    [
+      [
+        "tests.test_finetuning_handoff",
+        "test_training_has_a_separate_distribution_and_environment"
+      ],
+      "passed"
+    ]
+  ],
+  "integrated": {
+    "error": 94,
+    "failure": 47,
+    "passed": 1513,
+    "skipped": 19
+  },
+  "upstream_control": {
+    "error": 94,
+    "failure": 47,
+    "passed": 1509,
+    "skipped": 19
+  },
+  "all_shared_outcomes_identical": true
+}

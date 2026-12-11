@@ -5,3 +5,9 @@ gb text eol=lf
 *.docx binary
 *.pdf binary
 *.png binary
+
+# Qualified training runtime/assets are byte-fingerprinted; do not normalize them.
+/finetuning/finetune/** -text -eol whitespace=cr-at-eol
+/finetuning/finetune/assets/nanbeige42.jinja -whitespace
+/finetuning/finetune/requirements/nanbeige-gpu.lock whitespace=cr-at-eol,-blank-at-eof
+/finetuning/serve/templates/nanbeige42.jinja -text -eol -whitespace
