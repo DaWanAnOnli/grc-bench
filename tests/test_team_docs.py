@@ -41,7 +41,8 @@ DOC_FILES = [
     GUIDELINES / "error_analysis.md",
     GUIDELINES / "review_protocol.md",
 ]
-ALL_MD = DOC_FILES + [TEMPLATES / "README.md"] + [
+ALL_MD = DOC_FILES + [TEMPLATES / "README.md", REPO / "README.md", DOCS / "README.md",
+                      DOCS / "EVALUATION.md", DOCS / "archive" / "README.md"] + [
     HANDOFF / "review_sheets" / name for name in (
         "similarity_sheets_instructions.md", "task_type_instructions.md", "tier_k_calc_instructions.md",
         "tier_k_block_questions_instructions.md")]

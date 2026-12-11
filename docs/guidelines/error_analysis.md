@@ -3,7 +3,7 @@
 Implements eval plan §9 ("Error analysis. Two annotators label failures with a set list of error
 types ... We report their agreement (κ)"), with §8.2 (Table 7: about 17 person-hours, two
 annotators), §4.3 (the validity ladder V1–V5) and the 16 Oct decision in
-[the approved plan](../implementation_plan.md) (Tier F as "one lookup + one edit" in GRC-Agent's
+[the approved plan](../archive/implementation_plan.md) (Tier F as "one lookup + one edit" in GRC-Agent's
 harness).
 
 ## What this is for

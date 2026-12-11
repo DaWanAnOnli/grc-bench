@@ -1,5 +1,7 @@
 # Remaining work plan: low-token execution (from 18 Oct 2026)
 
+> Historical record, relocated from `docs/remaining_work_plan.md`. It records dated decisions or requests; it is not a current task list or setup guide. Use the [current documentation](../README.md). Original text is retained below.
+
 Ultracode used about 44 % of a weekly allowance in a day. From now on the remaining work runs **without
 workflows**. The approved plan (`implementation_plan.md`) still sets the scope and rules; this file only
 changes how the work is executed.

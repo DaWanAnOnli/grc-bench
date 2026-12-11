@@ -1,7 +1,7 @@
 # GRC-Bench harness image (proposal §5: "GNU Radio 3.10.x pinned in Docker").
 #
-# NOT BUILT YET: Docker is not installed on the build machine (needs admin rights; see
-# handoff/joel_actions.md). Until it is, the same pins are enforced by ./gb on the WSL install:
+# Build qualification is not recorded here; the maintained native Linux/WSL path is
+# docs/EVALUATION.md. The same pins are enforced by ./gb:
 # GNU Radio 3.10.12.0 (Ubuntu 26.04 package), GRC-Agent commit 6c98128, catalog SHA-256 in
 # src/grcbench/common/paths.py. Build with:  docker build -t grc-bench:0.1 -f docker/Dockerfile .
 FROM ubuntu:26.04

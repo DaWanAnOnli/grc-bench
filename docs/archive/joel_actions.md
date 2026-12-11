@@ -1,5 +1,7 @@
 # Actions for Joel
 
+> Historical record, relocated from `handoff/joel_actions.md`. It records dated decisions or requests; it is not a current task list or setup guide. Use the [current documentation](../README.md). Original text is retained below.
+
 22 Oct 2026. These are the things only Joel (or the team) can do. They are ordered by the date they
 are needed. G2 is Fri 30 Oct: benchmark v0.9 runs end to end, and the pre-registration is published.
 
