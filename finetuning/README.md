@@ -35,7 +35,7 @@ and scores were not supplied. Run size is an unverified explanation. See
 ## Navigation
 
 - [Technical API, data schema, masking and recovery](finetune/README.md)
-- [Team handoff and final-model evaluation](../handoff/finetuning/README.md)
+- [Evaluation workflow](https://github.com/DaWanAnOnli/grc-bench/blob/main/docs/EVALUATION.md)
 - [Results and qualification](docs/RESULTS.md)
 - [Tests, extending support and release maintenance](docs/OPERATIONS.md)
 
@@ -45,6 +45,13 @@ Run these commands from `grc-bench/finetuning/`. Do not install Torch, the train
 package or its dependencies into GRC-Agent's `.venv`. For benchmark commands,
 return to `grc-bench/` and use the existing `./gb` launcher with its pinned agent.
 No benchmark items are ingested automatically as training data.
+
+## Documentation version
+
+This guide is the current repository workflow. The published `finetuning-v0.1.0`
+release is immutable and retains its original document layout. Use the scripts
+and maintenance instructions from the version you check out. This documentation
+simplification does not replace its assets or claim new GPU qualification.
 
 ## Install in a clean controller environment
 
@@ -188,6 +195,41 @@ before opening it. Its `REPO` must point to `/content/grc-bench/finetuning`,
 not the benchmark root. Set another path if needed. Its defaults use the
 synthetic examples and two updates. GPU check, training and export switches are
 off. A fresh Colab walkthrough is still pending.
+
+## Reproduce and record a fine-tuning run
+
+Pin the source commit or exact release wheel hash. Keep the chosen immutable model
+revision and pinned runtime locks, plus OS/GPU/driver and tool versions. Before
+preparation, review `config.yaml`: input paths/hashes, masks, reserved IDs and splits,
+context, validation selection, seed, optimizer/LoRA settings, epochs or update count,
+checkpoint cadence, execution allowance and backup policy. Create a new project
+for changed inputs/model/template/context; never edit fingerprints to reuse a run.
+
+| Stage | Retain and inspect |
+| --- | --- |
+| Prepare/review | `config.yaml`, `prepared/manifest.json`, `prepared/report.json`, `prepared/review.jsonl` and explicit acceptance where required |
+| Full-context check | `check.json` for the actual input/recipe/hardware/software identity |
+| Train/recover | `run.json`, complete checkpoint markers, metrics/status and `result.json`; exact verified snapshot path for restore |
+| Export/verify | The entire export directory, `checksums.json`, inference/provenance settings and native `probe.json` |
+
+The synthetic example should serialize six conversations (four train/two validation)
+with zero exclusions. Its two updates and echo probe establish functionality, not
+quality. Record failures as well as successes. GPU determinism is enforced within
+the supported runtime; the measured short-run exact-resume result does not promise
+bitwise portability across hardware. Restore trusted snapshot code and state,
+carry forward the original execution allowance, and run a fresh hardware check.
+
+For another Qoherent user to run the pipeline, provide this repository/release and
+this guide. No separate notebook or old ZIP is required. The synthetic pilot needs
+no private dataset; actual training needs authorized access to the approved release
+and paired metadata. Keep held-out data and optional recovery training separate.
+
+A model recipient receives the **complete verified export**, its checksum/provenance
+and intended inference settings, not private training data or optimizer snapshots.
+Use the [evaluation workflow](https://github.com/DaWanAnOnli/grc-bench/blob/main/docs/EVALUATION.md)
+for task success, caps and formal grading. The current final Nanbeige artifact is
+identified by the [manifest](models/final-nanbeige/manifest.json); do not replace it
+with synthetic-pilot weights. Stop/hibernate rented compute when no longer needed.
 
 ## If something fails
 

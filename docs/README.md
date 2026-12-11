@@ -3,16 +3,17 @@
 Use one entry point for your task. Historical dates in reports do not describe
 the current machine, current approval status or a fresh successful run.
 
-## Current entry points
+## Two workflows
 
-| Task | Guide |
-| --- | --- |
-| Install the evaluator, understand inputs, run checks | [Evaluation setup](EVALUATION.md) |
-| Train on Q&A and structured traces | [Fine-tuning setup](../finetuning/README.md) |
-| Deliver the pipeline or evaluate final Nanbeige | [Team handoff](../handoff/finetuning/README.md) |
-| Use GRC-Agent on an arbitrary request | [Headless runner](../handoff/agent_runner.md) |
-| Run the DEV plumbing check on Colab | [Colab guide](../handoff/colab/README.md) |
-| Prepare data without contaminating the benchmark | [Exclusion contract](../handoff/training_team/START_HERE.md) |
+| Workflow | Primary guide | Supporting material |
+| --- | --- | --- |
+| **Evaluation** | [Evaluation guide](EVALUATION.md) | Protocols below; [headless runner](../handoff/agent_runner.md) and [Colab DEV check](../handoff/colab/README.md) where needed |
+| **Fine-tuning** | [Fine-tuning guide](../finetuning/README.md) | [API/data reference](../finetuning/finetune/README.md), [results](../finetuning/docs/RESULTS.md), [maintenance](../finetuning/docs/OPERATIONS.md), [exclusion contract](../handoff/training_team/START_HERE.md) |
+
+There is no separate handoff workflow. Sharing, model selection, expected outputs
+and reproducibility records are included in the relevant guide. The remaining
+`handoff/` folders are package templates or reference inputs used by existing
+benchmark tools; moving those implementation paths would break their consumers.
 
 ## Authoritative references
 

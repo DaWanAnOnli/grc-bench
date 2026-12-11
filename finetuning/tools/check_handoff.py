@@ -1,4 +1,4 @@
-"""CPU-only consistency checks for the source-checkout teammate handoff."""
+"""CPU-only consistency checks for the two workflows and training source archive."""
 import ast
 import contextlib
 import hashlib
@@ -31,7 +31,8 @@ def check():
         assert source['model']['files'][export['file']] == export['sha256']
         assert re.fullmatch('[0-9a-f]{64}', export['sha256']) and export['bytes'] > 0
     # Resolve links in the new entry documentation; legacy documents remain historical.
-    paths = [ROOT / 'README.md', ROOT / 'finetune/README.md', ROOT / 'finetune/SPEC.md', ROOT / 'finetune/VALIDATION.md', ROOT / 'docs/RESULTS.md', ROOT / 'docs/OPERATIONS.md', ROOT.parent / 'handoff/finetuning/README.md']
+    paths = [ROOT / 'README.md', ROOT / 'finetune/README.md', ROOT / 'finetune/SPEC.md', ROOT / 'finetune/VALIDATION.md', ROOT / 'docs/RESULTS.md', ROOT / 'docs/OPERATIONS.md']
+    paths += [p for p in (ROOT.parent / 'docs/EVALUATION.md', ROOT.parent / 'docs/README.md') if p.is_file()]
     for path in paths:
         content = path.read_text(encoding='utf-8')
         assert not any(bad in content for bad in ('\u00e2\u20ac', '\u00c3\u00a2', '\u00c2\u00a0')), ('Encoding artifacts', path)
@@ -93,7 +94,7 @@ def check():
             pass
         else:
             raise AssertionError('Verifier accepted wrong same-size bytes')
-    print('Handoff checks passed: provenance, template, links, notebook defaults/guards and artifact verifier.')
+    print('Workflow checks passed: provenance, template, links, notebook defaults/guards and artifact verifier.')
 
 
 if __name__ == '__main__':

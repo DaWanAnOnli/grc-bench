@@ -40,7 +40,10 @@ def build(ref, destination, release=False):
     if output.exists():
         raise FileExistsError(f'Candidate already exists: {output}; choose a new output directory.')
     # Explicit subtrees exclude benchmark questions, private inputs and unrelated local edits.
-    raw = git(repo, 'archive', '--format=tar', commit, '--', 'finetuning', 'handoff/finetuning')
+    subtrees = ['finetuning']
+    if git(repo, 'ls-tree', '--name-only', commit, '--', 'handoff/finetuning/README.md').strip():
+        subtrees.append('handoff/finetuning')  # Historical release layout only.
+    raw = git(repo, 'archive', '--format=tar', commit, '--', *subtrees)
     with tempfile.TemporaryDirectory(prefix='qoherent-release-') as temporary:
         root = Path(temporary)
         with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
@@ -84,7 +87,7 @@ def build(ref, destination, release=False):
             raise ValueError('Built wheel runtime differs from the qualification record')
         prefix = f'grc-bench-finetuning-v{version}/'
         source_tar = git(repo, 'archive', '--format=tar', '--prefix=' + prefix, commit,
-                         '--', 'finetuning', 'handoff/finetuning')
+                         '--', *subtrees)
         compressed = io.BytesIO()
         with gzip.GzipFile(filename='', mode='wb', fileobj=compressed, mtime=0) as stream:
             stream.write(source_tar)

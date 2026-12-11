@@ -78,8 +78,9 @@ It never pushes a tag, merges or publishes. CI uploads review artifacts separate
 A merge/squash changes the source commit: rebuild final assets from the merged/tagged
 SHA, even if source files are identical to a review build.
 
-The source archive contains `finetuning/` plus the team handoff. Work from its
-`finetuning/` directory. It excludes the benchmark engine/items; full evaluation
+New source archives contain `finetuning/`, including the training guide, examples
+and expected-output requirements. Work from that directory. Historical release
+refs retain their original additional guide for compatibility. It excludes the benchmark engine/items; full evaluation
 uses the complete repository. The wheel alone excludes notebook/examples.
 
 Before publication, install the wheel in a clean lightweight controller, check
@@ -99,3 +100,11 @@ status files. Prefer synthetic reproductions. Keep private data, keys and raw
 benchmark answers out of public issues. Investigate checksum/identity failures
 rather than bypassing them. Existing evaluation setup failures are recorded in
 [results](RESULTS.md#evaluation-regression).
+
+## Documentation-only changes and the published release
+
+The current repository presents evaluation and fine-tuning as two workflows.
+`finetuning-v0.1.0` retains its original tag, assets, guide paths and checksums.
+Use its own instructions when running that exact release. New review archives
+use the consolidated training guide and link to the evaluation workflow in the
+full repository. Do not republish v0.1.0 assets to change documentation layout.

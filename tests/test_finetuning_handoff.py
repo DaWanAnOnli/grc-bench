@@ -48,7 +48,7 @@ def test_final_artifact_matches_registered_precision_and_server_pin():
 
 
 def test_new_document_links_resolve_inside_repository():
-    documents = [FT / "README.md", REPO / "handoff/finetuning/README.md"]
+    documents = [REPO / "README.md", REPO / "docs/EVALUATION.md", REPO / "docs/README.md", FT / "README.md"]
     for source in ("finetune", "docs", "reports"):
         documents.extend((FT / source).rglob("*.md"))
     for document in documents:
