@@ -33,6 +33,12 @@ and default GPU gates. It never provisions a VM, trains a model, downloads priva
 data or starts the independent benchmark. Follow the explicit quickstart GPU
 steps for a teammate pilot, retain `check.json`, `result.json`, export checksums
 and `probe.json`, then report the exact commit and environment.
+The quality-gate tests additionally exercise raw evaluator-file collection,
+repetition/limit/task-regression rejection, incomplete grading, artifact changes
+and failure exit codes. They use synthetic CPU fixtures, not new model-quality
+runs. The qualified `finetune/` runtime bytes remain unchanged; the new CPU
+tools live under `tools/` and ship in the repository/source archive, not the
+v0.1.0 wheel. No new published release is created by this change.
 
 ## Benchmark integration boundary
 

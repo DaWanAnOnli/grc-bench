@@ -1,0 +1,39 @@
+{
+  "split": "dev",
+  "baseline_artifact_sha256": "REPLACE_WITH_BASE_GGUF_SHA256_OR_HF_CHECKSUM_MANIFEST_SHA256",
+  "protocol": {
+    "evaluator_commit": "REPLACE_WITH_FULL_EVALUATOR_COMMIT",
+    "agent_commit": "REPLACE_WITH_FULL_AGENT_COMMIT",
+    "server_build": "b12020 / 0ec4027a2a0183de87c007069adddc06e665f7de",
+    "precision": "Q4_K_M",
+    "template_sha256": "REPLACE_WITH_ACTUAL_SERVING_TEMPLATE_SHA256",
+    "context": 65536,
+    "sampling": {
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95,
+      "seed": 42,
+      "chat_template_kwargs": {"enable_thinking": false}
+    },
+    "thinking": false,
+    "stop": {"strings": [], "token_ids": [166101], "ignore_eos": false},
+    "caps": {
+      "K": {},
+      "F": {},
+      "A": {}
+    },
+    "grader": "REPLACE_WITH_SCORER_REVISION_RUBRIC_HASH_AND_JUDGE_CONFIGURATION",
+    "hardware": "REPLACE_WITH_GPU_DRIVER_AND_SERVER_PARALLELISM"
+  },
+  "items": [],
+  "policy": {
+    "min_items_per_tier": 10,
+    "min_attempts_per_item": 2,
+    "max_limit_rate": 0.1,
+    "max_repetition_rate": 0.05,
+    "max_invalid_call_rate": 0.0,
+    "max_error_rate": 0.0,
+    "max_latency_ratio": 2.0,
+    "min_improved_tiers": 1
+  }
+}

@@ -30,6 +30,18 @@ def check():
     for export in manifest['exports']:
         assert source['model']['files'][export['file']] == export['sha256']
         assert re.fullmatch('[0-9a-f]{64}', export['sha256']) and export['bytes'] > 0
+    negative = json.loads((ROOT / 'reports/model-development/nanbeige-full-eval-2026-12-14.json').read_text(encoding='utf-8'))
+    q4 = next(e for e in manifest['exports'] if e['file'] == 'Nanbeige-Q4_K_M.gguf')
+    assert negative['comparison']['candidate_expected_sha256'] == q4['sha256']
+    assert negative['comparison']['split'] == 'test'
+    assert negative['comparison']['evaluated_sha256_verified_from_raw_manifest'] is False
+    audit = json.loads((ROOT / 'reports/model-development/nanbeige-training-audit.json').read_text(encoding='utf-8'))
+    assert audit['matched_encoded_training_ids'] == negative['training']['conversations'] == 2461
+    for kind in ('qna', 'trace'):
+        assert audit['prepared']['train/' + kind]['conversations'] == negative['training']['qna' if kind == 'qna' else 'traces']
+    # New CPU tooling must ship in source archives without altering GPU runtime identity.
+    for name in ('quality_gate.py', 'audit_training_data.py'):
+        compile((ROOT / 'tools' / name).read_text(encoding='utf-8'), name, 'exec')
     # Resolve links in the new entry documentation; legacy documents remain historical.
     paths = [ROOT / 'README.md', ROOT / 'finetune/README.md', ROOT / 'finetune/SPEC.md', ROOT / 'finetune/VALIDATION.md', ROOT / 'docs/RESULTS.md', ROOT / 'docs/OPERATIONS.md']
     paths += [p for p in (ROOT.parent / 'docs/EVALUATION.md', ROOT.parent / 'docs/README.md') if p.is_file()]

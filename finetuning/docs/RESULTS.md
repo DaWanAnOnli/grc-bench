@@ -4,9 +4,95 @@ Software operation and model quality are separate claims. Raw benchmark answers,
 
 ## Model development
 
-Evaluate **final Nanbeige** next with the teammate full benchmark. Keep base NMC
-as its reference; none of the tested NMC recipes met the expansion gate. These
-are small DEV selection results, not independent full-benchmark scores.
+**Retain base Nanbeige.** The December 14 report of the final candidate's Q4_K_M
+TEST comparison shows worse results across all three tiers. The candidate is
+retained for reproducibility, not recommended as an improvement. Keep base NMC
+as its reference too; none of the tested NMC recipes met the expansion gate.
+
+### Reported full Nanbeige comparison, December 14
+
+Source: user-supplied `GRC-Bench_FineTuned_Nanbeige_Summary_14Dec.docx`.
+The [aggregate record](../reports/model-development/nanbeige-full-eval-2026-12-14.json)
+pins its SHA-256, denominators, evidence limits and outstanding checks. Both
+models were Q4_K_M. The report states matched sampling (temperature 0.6,
+top-k 20, top-p 0.95) and byte-identical embedded templates. These are
+report-derived results, not independently recomputed from the raw run records.
+
+| Metric | Base | Fine-tuned checkpoint 308 |
+| --- | --- | --- |
+| K mean score, 580 fixed-rule-scored answers | 0.62 | 0.34 |
+| F passed attempts, 148 tasks × 5 | 219/740 (29.6%) | 131/740 (17.7%) |
+| F tasks with at least one pass | 68/148 | 45/148 |
+| A passed attempts, 30 tasks × 4 | 71/120 (59.2%) | 34/120 (28.3%) |
+| A tasks with at least one pass | 28/30 | 16/30 |
+
+K judge-dependent grading and registered statistical tests were still pending.
+The K mean is a partial rule-scored result, not complete knowledge accuracy.
+Repeated attempts are nested within tasks; no significance claim is inferred.
+
+The dominant reported failure was nontermination/repetition. K length-capped
+responses increased from 84 to 312 of 1,385, and repeated endings from 10 to 194.
+A limit-hit runs increased from 5/120 to 66/120; F exhausted request allowances
+increased from 305/740 to 445/740. A agent errors fell from 15 to 2, so malformed
+agent execution is not the dominant reported explanation. On 98 rule-scored
+questions where both models completed at least one response, the reported mean
+was still lower (0.60 vs 0.71). That conditional subset does not isolate a cause.
+
+### Cause investigation and acceptance failure
+
+**Confirmed process gap:** checkpoint selection used validation loss, plus short
+probes and a small DEV comparison. Those did not establish sustained generation
+quality. The final DEV candidate already had **6/10 F and 3/6 A cap failures**.
+Relative improvement over a weak small DEV baseline was insufficient evidence
+to promote it. Improving held-out loss (1.0629 → 0.7069) did not predict success.
+
+This was the planned final run: **2,461 core conversations** (1,324 Q&A and 1,137
+traces), one epoch, 308 updates, learning rate 5e-5, LoRA rank 16/alpha 32/dropout
+0.05, context 16,384. It was not the reusable engine's two-update synthetic pilot.
+Optional recovery training was excluded; held-out data remained held out.
+
+The [reproducible aggregate data audit](../reports/model-development/nanbeige-training-audit.json)
+examined the frozen prepared corpus and core train records:
+
+- Every encoded training conversation had a supervised end token. There were
+  7,834 supervised end tokens, matching the aggregate positive target-span count.
+  This argues against a blanket omission; it does not prove every boundary or
+  the inference server's stop settings are correct.
+- Training contained 1,069,749 Q&A and 711,922 trace supervised tokens. Record
+  count alone does not describe the supervision mix or establish data scarcity.
+- After matching the raw records to all 2,461 encoded training IDs, removing
+  ephemeral call IDs and parsing arguments, 436/1,137 conversations with calls
+  revisited a call group (503 duplicate groups total).
+  None had consecutive identical call groups. Rechecking state can be legitimate;
+  this does not establish direct imitation of the observed loops, nor exclude
+  alternating loops, semantic errors, or repetitive text.
+- The historical serializer disables thinking and removes supplied reasoning
+  fields. Its alignment with the intended evaluation mode still needs review;
+  a matched template file alone does not establish matched thinking/stop flags.
+
+**Underlying model-behavior cause remains unresolved.** No coding bug, insufficient
+data explanation, quantization cause or fully fault-free serving path is proven.
+Local evidence and a December 15 search of the connected project Drive found no
+new raw full-comparison run records. The missing evaluated artifact checksums,
+manifests, server/thinking/stop settings and complete looping episodes prevent
+closing that part of the audit. The expected Q4 hash is in the artifact manifest;
+the new summary alone cannot establish the exact file served.
+
+Next investigation: obtain those private records, inspect paired normal/looping
+episodes, verify native prefixes/stopping and semantic trace progression. If a
+separate GPU session is approved, compare base, adapter/HF merge, Q8 and Q4 on
+the same DEV prompts to distinguish adaptation from export/precision behavior.
+Do not reuse TEST for checkpoint, data-policy or hyperparameter selection.
+
+The [DEV quality gate](../README.md#quality-acceptance-before-full-evaluation)
+now requires prospective matched evidence, absolute ceilings on pathological
+behavior and task-score retention. It does not retroactively confer approval on
+this candidate. The historical artifacts, scores and release remain unchanged.
+
+### Historical small DEV selection
+
+The following are earlier Q8_0 DEV results, not the Q4 TEST comparison above.
+Do not pool them or infer a full Q8 benchmark result.
 
 F means targeted flowgraph-edit tasks passed / attempted. A means complete
 agent-workflow tasks passed / attempted. Each task used one attempt.
@@ -170,8 +256,10 @@ Windows on Python 3.11/3.12; those checks do not replace GNU Radio gate replays.
 
 The integration leaves benchmark implementation, pins, data and registered
 protocol unchanged. Fixing the baseline setup failures is separate from this
-migration. Full quality benchmark runs, fresh teammate GPU/Colab qualification
-and knowledge grading remain pending. No paid GPU, VM or model API was used here.
+migration. The integration checks did not run a full quality benchmark. The
+subsequently reported Q4 comparison is recorded above; complete knowledge grading
+and fresh teammate GPU/Colab qualification remain pending. No paid GPU, VM or
+model API was used for the integration or December 15 audit/gate development.
 
 
 ## Provenance and reproduction

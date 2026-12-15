@@ -1,0 +1,138 @@
+{
+  "as_of": "2026-12-15",
+  "report_date": "2026-12-14",
+  "candidate_id": "nanbeige-final-core-v1",
+  "checkpoint": 308,
+  "disposition": "Underperformed base in reported Q4_K_M TEST comparison; retain base. Not recommended as an improvement.",
+  "source": {
+    "file": "GRC-Bench_FineTuned_Nanbeige_Summary_14Dec.docx",
+    "sha256": "2bdadf2c8b4bbd94b3ee342ddaa42579fea0eb06738014c404c018049a679333",
+    "access": "User-supplied private summary; original document and raw answers not committed",
+    "evidence_level": "Report-derived aggregates; not independently recomputed from full raw benchmark records"
+  },
+  "comparison": {
+    "split": "test",
+    "base": "Nanbeige/Nanbeige4.2-3B",
+    "precision": "Q4_K_M for both",
+    "candidate_expected_sha256": "2b43170f0fb88dff46b2979ff61eb87ba631c1334e1cb8c3effde0b77e549f9c",
+    "evaluated_sha256_verified_from_raw_manifest": false,
+    "template": "Report states GGUF template byte-identical to base",
+    "sampling": {
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "sampling_source": "Report states matched model defaults",
+    "raw_run_manifests_available_for_this_audit": false
+  },
+  "metrics": {
+    "K_rule_scored_mean": {
+      "base": 0.62,
+      "finetuned": 0.34,
+      "scored_answers": 580,
+      "scope": "Fixed-rule answers only; judge-dependent answers pending, not complete Tier K accuracy"
+    },
+    "F_passed_attempts": {
+      "base": 219,
+      "finetuned": 131,
+      "attempts": 740,
+      "tasks": 148,
+      "attempts_per_task": 5
+    },
+    "F_tasks_with_any_pass": {
+      "base": 68,
+      "finetuned": 45,
+      "tasks": 148
+    },
+    "A_passed_attempts": {
+      "base": 71,
+      "finetuned": 34,
+      "attempts": 120,
+      "tasks": 30,
+      "attempts_per_task": 4
+    },
+    "A_tasks_with_any_pass": {
+      "base": 28,
+      "finetuned": 16,
+      "tasks": 30
+    },
+    "K_length_capped": {
+      "base": 84,
+      "finetuned": 312,
+      "responses": 1385,
+      "token_cap": 16384
+    },
+    "K_repeated_ending": {
+      "base": 10,
+      "finetuned": 194
+    },
+    "K_both_finished_subset_mean": {
+      "base": 0.71,
+      "finetuned": 0.6,
+      "questions": 98,
+      "scope": "Conditional subset; not the full score or a causal intervention"
+    },
+    "A_limit_hit_attempts": {
+      "base": 5,
+      "finetuned": 66,
+      "attempts": 120
+    },
+    "F_request_allowance_exhausted": {
+      "base": 305,
+      "finetuned": 445,
+      "attempts": 740
+    },
+    "F_rejected_edits": {
+      "base": 30,
+      "finetuned": 76
+    },
+    "A_agent_errors": {
+      "base": 15,
+      "finetuned": 2,
+      "attempts": 120
+    }
+  },
+  "training": {
+    "conversations": 2461,
+    "qna": 1324,
+    "traces": 1137,
+    "recovery_included": false,
+    "epochs": 1,
+    "optimizer_steps": 308,
+    "learning_rate": 5e-05,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "context": 16384,
+    "validation_conversations": 128,
+    "heldout_loss_before": 1.0629166662693024,
+    "heldout_loss_after": 0.7069365084171295,
+    "source": "Frozen final-round-v1.1 plan/prepared corpus and completed training record; not reusable-engine synthetic pilot"
+  },
+  "investigation": {
+    "confirmed_process_gap": "Loss-based checkpoint selection, short probes and the small DEV comparison were inadequate quality acceptance. The small DEV final already had 6/10 F and 3/6 A cap failures.",
+    "proximate_failure": "Report identifies repeated text/tool calls and nontermination. Finished-answer quality also regressed.",
+    "underlying_cause": "Unresolved; no confirmed coding bug or causal attribution to dataset size.",
+    "structural_audit": "nanbeige-training-audit.json",
+    "not_established": [
+      "Too little data as the cause",
+      "Missing end-token supervision",
+      "Direct imitation of consecutive identical tool calls",
+      "Quantization as the cause",
+      "A fault-free export or serving path without raw identity/settings checks",
+      "A statistically tested complete Tier K result"
+    ]
+  },
+  "pending": [
+    "Obtain exact evaluated base/final artifact hashes, run manifests, complete messages/results, server/thinking/stop settings and grading status.",
+    "Inspect looping and normal paired DEV episodes and audit semantic trace progression, reasoning-format policy and intended stopping boundaries.",
+    "If GPU investigation is separately approved, compare the same DEV prompts across original base, adapter/HF merged candidate, Q8 and Q4 with matched settings.",
+    "Use only prospective DEV plans for subsequent selection; do not replay TEST for checkpoint/hyperparameter selection."
+  ],
+  "limits": [
+    "Registered statistical tests not yet run according to the source. Attempts are nested within tasks; no independent-trial significance is inferred.",
+    "Do not infer Q8 full-benchmark performance from Q4 results or combine the earlier small Q8 DEV counts with this TEST run.",
+    "This candidate used historical frozen training scripts; the generalizable engine smoke qualification is a separate engineering claim.",
+    "No paid GPU, model API or retraining was used for this investigation."
+  ]
+}
