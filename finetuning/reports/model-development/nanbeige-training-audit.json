@@ -1,0 +1,63 @@
+{
+  "encoded_sha256": "1b0d8d1d8376bd7600fa110fa6451a7a6f4e2c20630a98e8b3cb4f710c874602",
+  "records_sha256": "2d6f7f4f077f24b3516acd986081b7f90b8331fa416f72fcad32f6738f591da1",
+  "end_token": 166101,
+  "prepared": {
+    "train/qna": {
+      "conversations": 1324,
+      "input_tokens": 1184537,
+      "supervised_tokens": 1069749,
+      "supervised_end_tokens": 1324,
+      "no_supervised_end_token": 0,
+      "target_spans": 1324,
+      "max_input_tokens": 4191,
+      "median_input_tokens": 833
+    },
+    "train/trace": {
+      "conversations": 1137,
+      "input_tokens": 11495393,
+      "supervised_tokens": 711922,
+      "supervised_end_tokens": 6510,
+      "no_supervised_end_token": 0,
+      "target_spans": 6510,
+      "max_input_tokens": 16354,
+      "median_input_tokens": 9646
+    },
+    "validation/qna": {
+      "conversations": 64,
+      "input_tokens": 54352,
+      "supervised_tokens": 48825,
+      "supervised_end_tokens": 64,
+      "no_supervised_end_token": 0,
+      "target_spans": 64,
+      "max_input_tokens": 1992,
+      "median_input_tokens": 842
+    },
+    "validation/trace": {
+      "conversations": 64,
+      "input_tokens": 608915,
+      "supervised_tokens": 34930,
+      "supervised_end_tokens": 340,
+      "no_supervised_end_token": 0,
+      "target_spans": 340,
+      "max_input_tokens": 15633,
+      "median_input_tokens": 9248
+    }
+  },
+  "tool_sequences": {
+    "conversations_with_tool_calls": 1137,
+    "assistant_call_messages": 5303,
+    "duplicate_call_groups_within_conversation": 503,
+    "conversations_with_any_duplicate_call_group": 436,
+    "max_consecutive_identical_call_groups": 1,
+    "conversations_with_three_consecutive_identical_call_groups": 0
+  },
+  "matched_encoded_training_ids": 2461,
+  "limits": [
+    "Structural audit, not semantic correctness or a causal test.",
+    "Raw tool sequences are restricted to matching encoded training IDs; content identity still relies on the frozen release.",
+    "Repeated calls with different arguments, alternating loops and text repetition are not excluded.",
+    "Revisiting a lookup after an edit can be legitimate; duplicate counts alone do not establish bad traces.",
+    "End-token counts do not establish serving stop-token correctness or every target boundary."
+  ]
+}

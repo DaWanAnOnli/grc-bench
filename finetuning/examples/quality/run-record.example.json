@@ -1,0 +1,10 @@
+{
+  "artifact_sha256": "REPLACE_WITH_EVALUATED_GGUF_SHA256_OR_HF_CHECKSUM_MANIFEST_SHA256",
+  "protocol": {},
+  "started_epoch": 0,
+  "tier_k": "k",
+  "episodes": [
+    "f/your-dev-task-s00/result.json",
+    "a/your-dev-task-s00/result.json"
+  ]
+}

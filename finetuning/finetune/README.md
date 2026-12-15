@@ -198,6 +198,10 @@ executing tools. It parses native call syntax and validates arguments against th
 tool schema, failing on incomplete or invalid calls. It is not an accuracy score;
 still qualify the target server's parser. Hand the model plus inference/provenance files to the
 existing teammate evaluation pipeline for full Q&A/functional/agent evaluation.
+Before promotion to full evaluation, apply the
+[prospective DEV quality gate](../README.md#quality-acceptance-before-full-evaluation).
+Loss-based selection and this probe do not confer quality approval. The gate
+tools ship in the repository/source archive, outside this frozen GPU runtime.
 
 For a recipient who has only the HF export directory, use
 `qoherent-ft verify-export /path/to/export-hf` after installing the appropriate

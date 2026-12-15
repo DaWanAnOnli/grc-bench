@@ -28,9 +28,12 @@ No multi-GPU training or arbitrary architecture support is claimed. Read each
 model's access/license requirements; Llama requires gated access.
 
 A two-update synthetic run verifies software operation, not model quality.
-Teammate feedback reported worse-than-baseline performance; exact model, recipe
-and scores were not supplied. Run size is an unverified explanation. See
-[results and qualification](docs/RESULTS.md) and the [teammate record](reports/pipeline-validation/teammate-verification.json).
+The December 14 full-comparison summary identifies **final Nanbeige checkpoint
+308 at Q4_K_M** and reports worse results than base in K/F/A. Retain the base;
+the final export remains available for reproduction. This is separate from the
+earlier December 11 unqualified teammate feedback. See
+[results and qualification](docs/RESULTS.md) and the new
+[quality acceptance step](#quality-acceptance-before-full-evaluation).
 
 ## Navigation
 
@@ -52,13 +55,18 @@ This guide is the current repository workflow. The published `finetuning-v0.1.0`
 release is immutable and retains its original document layout. Use the scripts
 and maintenance instructions from the version you check out. This documentation
 simplification does not replace its assets or claim new GPU qualification.
+The quality-gate tools below are a **subsequent source change**, not included in
+that published release or its wheel. Use the reviewed repository commit for
+those tools. Their CPU tests do not add GPU qualification.
 
 ## Install in a clean controller environment
 
-Use the versioned release and record the exact source commit:
+Use the reviewed repository checkout and record its exact source commit. The
+commands below use current `main` after the corresponding PR has been approved
+and merged; PR reviewers should check out that PR's exact commit instead:
 
 ```bash
-git clone --branch finetuning-v0.1.0 https://github.com/DaWanAnOnli/grc-bench.git
+git clone https://github.com/DaWanAnOnli/grc-bench.git
 cd grc-bench/finetuning
 git rev-parse HEAD
 ```
@@ -66,6 +74,8 @@ git rev-parse HEAD
 The [release](https://github.com/DaWanAnOnli/grc-bench/releases/tag/finetuning-v0.1.0)
 also provides the installable wheel, training source archive and checksums.
 Repository checkout is the recommended delivery for the complete workflow.
+To reproduce the older published engineering pilot, check out
+`finetuning-v0.1.0` and use its own guide; it predates the quality gate.
 
 Then run:
 
@@ -149,6 +159,108 @@ your own reviewed Q&A CSV/JSONL and structured trace JSONL, or use
 all configuration before preparation. Core data and optional recovery data stay
 separate. Supplied validation/test splits remain held out. See
 [pipeline reference](finetune/README.md) for schema, masks, grouping and recipe details.
+
+## Quality acceptance before full evaluation
+
+**Exported does not mean quality-approved.** Training still selects its candidate
+by validation loss; `result.json`, an echo probe and export checksums establish
+engineering stages only. Before promoting that candidate to full evaluation,
+run this CPU gate against real, scored DEV generations from the existing
+[evaluation workflow](../docs/EVALUATION.md). It executes no model or tool.
+It does not modify the training loop, automatically test every checkpoint, or
+amend the registered TEST protocol. Reject a bad candidate; do not keep training
+or select another checkpoint by looking at TEST results.
+
+1. Copy [spec.example.json](examples/quality/spec.example.json) outside Git to a
+   private working folder. Replace all placeholders with actual versions/settings
+   and reviewed **DEV** item IDs. Each `items` entry is
+   `{"tier":"A","item_id":"your-dev-id","attempts":2}`. Include K/F/A.
+   Defaults require at least **10 distinct items per tier and two attempts per
+   item**. Choose coverage, repeat count and thresholds before generation; these
+   defaults are a screening policy, not a power calculation or proof of improvement.
+2. Verify the baseline's actual served artifact. For a GGUF, its identity is the
+   file SHA-256; for an HF export, use SHA-256 of its verified `checksums.json`.
+   Candidate identity is the SHA-256 of the pipeline export's verified
+   `checksums.json` (both HF and GGUF). Pin these separately; never use a model alias.
+   Freeze the plan **before candidate generation**, after export:
+
+```bash
+python tools/quality_gate.py plan --export runs/real/export-hf \
+  --spec /private/dev/spec.json --out /private/dev/plan.json
+```
+
+3. Evaluate base and candidate with that exact DEV protocol, item set and attempts.
+   Keep all failed/capped runs. Complete real K grading; placeholder rubrics,
+   missing judges and no-reference answers do not establish quality. An existing
+   baseline can be reused only when its artifact, complete protocol and cases
+   match. Candidate generation must start after plan creation.
+4. Under each private evidence directory, copy
+   [run-record.example.json](examples/quality/run-record.example.json) to
+   `run-record.json`. Fill `protocol` with the complete **actual** protocol object,
+   not an assumed copy of planned settings; `started_epoch` is actual run start
+   time in Unix seconds. Set `artifact_sha256` using the rules above, `tier_k` to
+   the relative K directory, and `episodes` to every F/A `result.json` path.
+   Each episode needs its original sibling `messages.json`. Retain K
+   `manifest.json`, `answers.jsonl`, `scores.jsonl` and `judge_scores.jsonl` when
+   applicable. Keep all inputs under that record's directory. Then collect:
+
+```bash
+python tools/quality_gate.py collect --plan /private/dev/plan.json \
+  --record /private/dev/base/run-record.json --out /private/dev/base/normalized.json
+python tools/quality_gate.py collect --plan /private/dev/plan.json \
+  --record /private/dev/candidate/run-record.json --out /private/dev/candidate/normalized.json
+python tools/quality_gate.py check --export runs/real/export-hf \
+  --plan /private/dev/plan.json --baseline /private/dev/base/normalized.json \
+  --candidate /private/dev/candidate/normalized.json --out /private/dev/assessment-01
+```
+
+Exit **0** and `assessment-01/approval.json` mean eligible for independent full
+evaluation. Exit **2** means invalid or rejected; inspect `assessment.json`.
+Incomplete collection fails before writing normalized output. Rejected/invalid
+assessments never create approval. Plans and assessment destinations cannot be
+overwritten. Approval pins the exact export, plan and gate implementation; changing weights,
+quantization, template or protocol requires a new assessment/plan as appropriate.
+Never carry approval from HF or Q8 to Q4. Keep the approval beside the shared
+candidate evidence; it is not production approval or statistical significance.
+
+The default gate requires no decrease in **any tier's mean score** and at least
+one tier improving. Per tier, limit hits must be ≤10%, repetition ≤5%, invalid
+tool-call and error rates zero; none of those rates may increase over base.
+Mean episode/answer latency must stay within 2× base. Policy overrides must be
+explicit in the frozen spec and justified before generation, never after a failure.
+Seeds, sampling, thinking/stop flags (including native EOS IDs and ignore_eos),
+precision, context, caps, hardware, grader
+and evaluator/agent versions must match. Missing/extra/duplicate attempts,
+pending grades or artifact/raw-file hash mismatches fail closed.
+
+Repetition is a diagnostic heuristic: three adjacent copies of an 8–64 word block
+of at least 80 total characters, or three consecutive identical tool-call groups
+with parsed names/arguments and call IDs removed. Inspect flagged episodes;
+legitimate repeated polling and loops with changing arguments need human review.
+The gate measures what these checks detect, not all possible looping behavior.
+It scans the full retained assistant history, including reasoning where recorded.
+
+The collector reads the current evaluator's JSON shapes without importing its
+agent or running grading. It checks the saved K split, evaluator commit and
+sampling. Full deployment metadata (especially F/A settings, server stops,
+model hash and hardware) still needs the operator's run record checked against
+raw manifests/server logs. Hashes preserve evidence; they do not authenticate
+that declaration. Missing elapsed timing remains invalid, never silently filled.
+Normalized files contain private answers; **do not commit them**. Only aggregate
+assessments belong in shared results after review. The notebook's synthetic
+pilot intentionally does not earn quality approval.
+
+To reproduce the historical structural data audit, use the matching private
+prepared corpus and core record file; no weights or GPU are needed:
+
+```bash
+python tools/audit_training_data.py --encoded /private/frozen/encoded.jsonl \
+  --records /private/release/train.jsonl --end-token 166101 --out /private/audit.json
+```
+
+`166101` is this Nanbeige tokenizer's end token; use the actual pinned tokenizer
+ID for another model. This aggregate-only check is not a semantic data-quality
+test. See [the negative result and remaining cause investigation](docs/RESULTS.md#cause-investigation-and-acceptance-failure).
 
 ## Backups and recovery
 

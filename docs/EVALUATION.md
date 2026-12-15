@@ -95,7 +95,14 @@ model hash, hardware, caps and code revisions with every result.
 
 ## Final Nanbeige model
 
-Use candidate **`nanbeige-final-core-v1`**. Obtain Viewer access to the
+**Quality status:** the December 14 Q4_K_M TEST summary reports this candidate
+underperforming base Nanbeige across K/F/A. Retain the base as the preferred
+model; the following instructions reproduce the historical candidate. Complete K
+grading and raw-run verification remain pending. See the
+[negative results and investigation](../finetuning/docs/RESULTS.md#reported-full-nanbeige-comparison-december-14).
+No full Q8 comparison is inferred from that Q4 report.
+
+To reproduce candidate **`nanbeige-final-core-v1`**, obtain Viewer access to the
 [model folder](https://drive.google.com/drive/folders/1rzlRsBJUPHpE8hT54pe0__cS1CxhUd2c),
 then download **`Nanbeige-Q8_0.gguf`**. The
 [artifact manifest](../finetuning/models/final-nanbeige/manifest.json) records
@@ -145,6 +152,10 @@ are provenance fields, not instructions to override the full benchmark protocol.
 Client settings must be explicit; server defaults alone do not fix thinking,
 sampling or output caps. Formal full evaluation/knowledge grading is recorded
 separately from the [development results](../finetuning/docs/RESULTS.md#model-development).
+New fine-tuned candidates must pass the prospective
+[DEV quality gate](../finetuning/README.md#quality-acceptance-before-full-evaluation)
+before full evaluation. Use the same evaluator and real grading; the gate does
+not change this benchmark's frozen protocol or registered TEST requirements.
 
 ### Native template
 

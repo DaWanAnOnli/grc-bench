@@ -13,6 +13,11 @@ outputs and reproducibility records are in the corresponding guide. Supporting
 protocols, package templates and history are indexed in the
 [documentation map](docs/README.md).
 
+**Model result:** final Nanbeige's reported Q4_K_M comparison underperformed the
+base. Retain the base; see [results and investigation](finetuning/docs/RESULTS.md#model-development).
+New candidates need [DEV quality acceptance](finetuning/README.md#quality-acceptance-before-full-evaluation)
+as well as working training/export software.
+
 ## Evaluation entry point
 
 Evaluation runs on Linux/WSL through `./gb`, using GRC-Agent's pinned environment.
